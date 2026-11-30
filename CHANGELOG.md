@@ -6,6 +6,42 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.22] - 2026-11-30
+
+### 新增
+
+- **无条件更新/删除安全确认**：新增 `dmsql.safety.confirmWriteWithoutWhere` 设置项，执行不带 `WHERE` 条件的 `UPDATE` / `DELETE` 语句前弹出含目标表名与 SQL 预览的安全确认弹窗（并避免注释、引号或子查询场景误判）。
+- **宽表列显隐与多结果集对照布局**：结果网格工具栏新增「列显隐」面板，支持搜索列名/注释、勾选显隐与一键重置；多结果集支持「标签视图 / 并排对照」切换并展示各结果集行数与耗时。
+- **SQL 注释内参数默认值预填**：支持在 SQL 注释中声明参数默认值（如 `-- @param key = value`、`-- @set city = 'Beijing'`），运行含 `${var}` 参数脚本时自动预填初始值。
+- **ClickHouse 26.11 支持 `INSERT ... RETURNING`**：执行带 `RETURNING` 的插入语句可完整返回并展示结果集，同步补充新版函数高亮与补全提示。
+
+### 优化
+
+- **结果网格当前焦点行高亮**：切换焦点单元格时柔和突出显示当前整行（跨固定列同步）。
+- **大 SQL 脚本编辑流畅度优化**：优化长脚本的语句切分与当前语句高亮性能，降低大文件编辑与切行卡顿。
+- **多数据库新版本驱动与语法兼容**：
+  - **openGauss 7.0+**：兼容自增列识别、方括号标识符与相关补全提示；
+  - **Redis 8.12**：完善新版只读命令识别与写操作拦截；
+  - **OceanBase / Doris / SelectDB / 人大金仓 / GaussDB / UXDB / Azure SQL**：优化分页切分兼容性；完善 Doris 新版分词器与异步物化视图支持、SelectDB 向量函数提示、金仓复合对象（如 `INTERVAL`）文本展示及 GaussDB / UXDB / Azure SQL 语法提示。
+
+---
+
+### Added
+
+- **Confirm Unfiltered Write Statements**: Added `dmsql.safety.confirmWriteWithoutWhere` setting to show a confirmation dialog with target table name and SQL preview before running `UPDATE` / `DELETE` statements without a `WHERE` clause (avoiding false positives from comments, literals, or subqueries).
+- **Column Visibility Picker & Side-by-Side Result Layout**: Added a Column Visibility panel in the result grid toolbar with search, toggle, and reset; multi-result views now support switching between Tabs and Side-by-Side layouts with row count and duration summaries.
+- **SQL Comment Parameter Default Pre-fill**: Supports declaring parameter defaults in SQL comments (e.g., `-- @param key = value`, `-- @set city = 'Beijing'`) to pre-fill `${var}` prompts without modifying the script.
+- **ClickHouse 26.11 `INSERT ... RETURNING` Support**: Full support for returning and rendering result sets from `INSERT ... RETURNING`, plus updated highlighting and auto-completion for new functions.
+
+### Improvements
+
+- **Focused Row Highlighting in Result Grid**: Softly highlights the active row across pinned columns when navigating cells.
+- **Large SQL Script Editing Performance**: Improved statement splitting and active-statement highlighting speed to reduce lag in large SQL files.
+- **Multi-Database New Version Compatibility**:
+  - **openGauss 7.0+**: Supports `GENERATED AS IDENTITY` columns, bracketed identifiers, and related completions;
+  - **Redis 8.12**: Updated read-only command detection and write-command interception;
+  - **OceanBase / Doris / SelectDB / Kingbase / GaussDB / UXDB / Azure SQL**: Improved pagination splitting; added Doris tokenizer and async materialized view support, SelectDB `VARIANT`/vector hints, proper text formatting for Kingbase composite types (such as `INTERVAL`), and incremental syntax hints for GaussDB/UXDB/Azure SQL.
+
 ## [0.9.21] - 2026-11-28
 
 ### 优化
@@ -633,26 +669,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Improvements
 
 - Optimized table statistics display for SQLite table nodes in the explorer.
-
-## [0.8.38] - 2026-10-23
-
-### 新增
-
-- **结果网格连续加载模式**：结果集网格底栏新增「连续加载」模式（可与传统分页随时切换）；滚到底部自动追加下批数据，并提供精确单行步进控制（上一行/下一行/首行/末行）与末行微览；齿轮菜单支持配置默认加载方式及每页行数联动。
-- **连接节点版本悬停提示**：资源树连接根节点在悬停提示 (Tooltip) 中增加数据库版本号展示。
-
-### 优化
-
-- **网格行号列宽自适应**：行号列宽度依据当前最大行号位数自动计算加宽，确保高行数完整呈现不被遮挡。
-
----
-
-### Added
-
-- **Continuous Loading (Infinite Scroll) for Result Grid**: Added a "Continuous Loading" mode alongside traditional pagination in the grid footer; automatically appends next pages on scroll to bottom with row-by-row navigation buttons (Previous/Next/First/Last Row); settings gear menu supports toggling default paging mode and configuring page size.
-- **Connection Tooltip Version Display**: Displays the detected database version in the connection node tooltip within the database explorer.
-
-### Improvements
-
-- **Dynamic Row Number Column Width**: Automatically widens the grid row index column based on the number of digits of the maximum loaded row.
 
