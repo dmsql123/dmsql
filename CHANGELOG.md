@@ -6,6 +6,32 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.23] - 2026-12-01
+
+### 新增
+
+- **查询结果面板布局一键切换**：在结果面板顶部工具栏新增布局切换按钮，点击即可在编辑器下方与右侧分栏之间实时切换并自动记忆偏好，保留当前查询结果与标签页状态。
+
+### 优化
+
+- **达梦 / Oracle / SQL Server 大库加载提速**：
+  - 精简默认表列表查询并优化表统计信息获取方式，减少大库查询字典表时的耗时与连接卡顿；
+  - 达梦与 Oracle 资源树模式节点改为按需加载：展开模式时先立即显示分组目录，点击具体分组后再加载对应内容，避免展开节点时长时间转圈等待。
+- **MCP 表结构与索引信息增强**：完善 PostgreSQL、MySQL、SQL Server、SQLite 等数据库的索引定义查询能力，AI 通过 MCP 读取表结构或建表语句时默认附带完整索引定义，辅助精准分析慢查询与建索引建议。
+
+---
+
+### Added
+
+- **One-Click Result Panel Layout Toggle**: Added a layout toggle button in the result panel toolbar to switch between bottom and right-side split views on the fly while preserving active results, tabs, and saving your preference.
+
+### Improvements
+
+- **Faster Large Database Browsing for Dameng / Oracle / SQL Server**:
+  - Streamlined default table list queries and table statistics retrieval to reduce metadata query overhead and prevent connection stalls on large schemas;
+  - Switched Dameng and Oracle schema nodes to on-demand group loading: expanding a schema shows object categories immediately without blocking, loading items only when a specific group is opened.
+- **Enhanced MCP Table Schema & Index Context**: Enriched index definition extraction across PostgreSQL, MySQL, SQL Server, and SQLite so AI tools querying table schemas or DDL via MCP receive full index definitions for better slow-query analysis and indexing suggestions.
+
 ## [0.9.22] - 2026-11-30
 
 ### 新增
@@ -657,16 +683,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Comment-Prefixed Query Detection Fix**: Fixed an issue where SELECT statements prefixed with comments were misidentified as non-queries (showing 0 rows affected) in DuckDB, ClickHouse, Hive, and Trino.
-
-## [0.8.39] - 2026-10-25
-
-### 优化
-
-- SQLite 表节点统计显示优化。
-
----
-
-### Improvements
-
-- Optimized table statistics display for SQLite table nodes in the explorer.
 
