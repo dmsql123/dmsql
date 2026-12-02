@@ -44,7 +44,7 @@ DMSQL is a database client extension for VS Code. It supports 34 databases: **My
 1. Click the **DMSQL** icon in the Activity Bar to open the Database Explorer.
 2. Click **+ New Connection** (or run `DMSQL: New Connection` from the Command Palette), choose a database type, and fill in the connection details.
 3. Expand the connection in the tree to connect, then browse **Connection → Database/Schema → Tables / Views / Procedures / Functions / Events**.
-4. Open or create a `.sql` file, select the statements to run (or select nothing to run the whole file), then click ▶ in the top-right of the editor or press `Ctrl+Enter` / `Cmd+Enter`.
+4. Open or create a `.sql` file, select the statements to run, and press `Ctrl+Enter` / `Cmd+Enter`. You can also click ▶ in the top-right of the editor: it runs the selection, or the whole file if nothing is selected.
 5. Results appear in the Result View. Right-click a table or view to preview data, edit its structure, generate mock data, or import and export.
 
 ---

@@ -2,6 +2,9 @@
 .DS_Store
 Thumbs.db
 
+# Local query-builder test data
+*.dmsqb
+
 # IDE / local config — never commit
 .cursor/
 
