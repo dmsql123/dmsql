@@ -6,6 +6,48 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.24] - 2026-12-02
+
+### 新增
+
+- **结果网格异步计算总行数**：
+  - 分页查询先快速渲染首屏数据，不被统计耗时阻塞；工具栏右侧新增「计算总行数」按钮（存在更多数据时显示），点击即可后台异步计算精确总行数并在底栏展示「已加载 / 总行数」；
+  - 网格设置及扩展配置新增「自动计算总行数」开关（默认关闭），开启后首屏渲染完毕即自动后台统计精确总行数，支持复杂 SQL 与多库方言。
+
+### 优化
+
+- **全数据库资源树按需懒加载**：PostgreSQL 族、SQL Server、MySQL、Doris / StarRocks、ClickHouse、Hive、Trino 等展开库或模式节点时先立即显示分组目录，点击具体分组后再查询对应内容，避免大库展开时长时间转圈等待。
+- **多数据库大库加载提速**：优化 Hive / Impala 批量拉取与超时保护；为 Trino、MySQL 与 PostgreSQL 族慢元数据与体积统计增加超时降级；为 Doris / StarRocks、ClickHouse 与 OceanBase (Oracle 模式) 接入轻量表清单查询，加快大库展开速度。
+- **弹出式行明细面板与网格样式升级**：
+  - 行明细升级为「右侧悬浮图标 + 紧凑弹出式行明细框」，大表翻页与弹出零卡顿；支持字段/注释/值展示、上一行/下一行切换、筛选、隐藏空值、主键标记与多格式复制（横向/竖向/JSON），按 `Esc` 即可关闭；
+  - 支持在表头菜单或网格设置中即时切换行明细位置（隐藏 / 左侧 / 右侧，默认右侧）及左右固定列边缘样式（阴影 / 线条），并优化弹窗次级按钮悬停配色。
+- **复杂 SQL 分页与大结果集防护**：优化分页引擎对子查询、CTE、窗口函数及末尾注释的识别；完善 Hive 全版本分页、Oracle 11g 兼容与 ClickHouse 大查询防内存溢出保护；增强结果网格 `WHERE` 过滤对 `WITH` 查询的兼容。
+
+### 修复
+
+- **大表操作与闲置断线重连修复**：修复十万级以上大表在透视模式或大选区操作时可能出现的栈溢出问题；修复双击行号列或行明细图标列误触发单元格编辑的问题；修复数据库连接闲置断开后查看数据、刷新或翻页未自动重连的问题。
+
+---
+
+### Added
+
+- **Async Total Row Count in Result Grid**:
+  - Paginated queries render the first page immediately without waiting for count queries. Added a "Calculate Total Rows" toolbar button (shown when more data exists) to compute exact total rows asynchronously and display "Loaded / Total" in the footer;
+  - Added an "Auto Calculate Total Rows" toggle (`dmsql.grid.autoCountTotalRows`, off by default) in grid settings to compute totals automatically in the background, compatible with complex SQL and multiple dialects.
+
+### Improvements
+
+- **On-Demand Lazy Tree Loading Across Databases**: Expanding database or schema nodes in PostgreSQL family, SQL Server, MySQL, Doris/StarRocks, ClickHouse, Hive, and Trino now shows object groups immediately and loads items only when opened, avoiding long spinners on large databases.
+- **Faster Large Schema Browsing**: Improved Hive/Impala batch fetch size with timeout cancellation; added adaptive fallback for slow metadata/size queries in Trino, MySQL, and PostgreSQL family; enabled lightweight table list queries for Doris/StarRocks, ClickHouse, and OceanBase (Oracle mode).
+- **Popup Row Detail Panel & Grid Visual Polish**:
+  - Upgraded row details to a floating action icon and compact popup panel (smooth even on 100k+ row tables), featuring Field/Comment/Value layout, prev/next row switching, filtering, Hide NULLs, PK badges, multi-format copy (Row / Column / JSON), and `Esc` to close;
+  - Added instant toggles in header menu and grid settings for row detail position (Hidden / Left / Right, default Right) and pinned column edge style (Shadow / Line), plus refined secondary button hover colors.
+- **Complex SQL Pagination & Large Result Protection**: Improved pagination handling around subqueries, CTEs, window functions, and trailing comments; improved Hive, Oracle 11g, and ClickHouse pagination compatibility with server-side overflow protection; enhanced grid `WHERE` filtering for `WITH` CTE queries.
+
+### Bug Fixes
+
+- **Large Table Grid & Idle Reconnect Fixes**: Fixed stack overflow errors on 100k+ row tables during pivot aggregation or large selections; prevented double-clicking row number or detail icon columns from entering edit mode; fixed missing auto-reconnect when viewing, refreshing, or paging on idle-disconnected connections.
+
 ## [0.9.23] - 2026-12-01
 
 ### 新增
@@ -661,26 +703,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **Remove Erroneous Context Menus**: Fixed an issue where the "Disconnect" context menu incorrectly appeared on non-connection nodes (such as tables, databases, and object groups), ensuring it only displays on connected root nodes.
 - **Oracle Connection String Service Name Resolution**: Fixed an issue where connecting with only host and port could route to the listener's default database (often CDB$ROOT in multitenant instances), ensuring the configured Service Name or SID is properly included in the connection string.
-
-## [0.8.40] - 2026-10-25
-
-### 优化
-
-- **DuckDB 驱动升级至 2.0**：升级 DuckDB 驱动至 2.0，原生支持打开 2.0 新格式数据库文件；已安装环境自动平滑升级且向后兼容旧版库文件。
-- **SQL Server 表统计性能优化**：展开 Schema 时通过分区元数据一次性带出基表行数与存储占用，无需逐表计数。
-
-### 修复
-
-- **带注释 SQL 查询识别修复**：修复 DuckDB、ClickHouse、Hive、Trino 在执行带前置注释的 SELECT 语句时误判为非查询（显示 0 行受影响）的问题。
-
----
-
-### Improvements
-
-- **DuckDB Driver Upgrade to 2.0**: Upgraded DuckDB driver to 2.0 with native support for opening DuckDB 2.0 database files; existing setups upgrade automatically with backward compatibility for older files.
-- **SQL Server Table Stats Batching**: Retrieved base table row counts and storage sizes in a single query via partition metadata when expanding schemas, eliminating per-table query overhead.
-
-### Bug Fixes
-
-- **Comment-Prefixed Query Detection Fix**: Fixed an issue where SELECT statements prefixed with comments were misidentified as non-queries (showing 0 rows affected) in DuckDB, ClickHouse, Hive, and Trino.
 

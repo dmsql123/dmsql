@@ -5,8 +5,6 @@
 面向开发者的 VS Code 全能数据库客户端扩展，**支持 MySQL、MariaDB、TiDB、OceanBase、PolarDB MySQL、TDSQL MySQL、GoldenDB、Oracle、PostgreSQL、CockroachDB、YugabyteDB、Greenplum、PolarDB PostgreSQL、瀚高、海量、优炫、人大金仓、GaussDB、openGauss、SQL Server、Azure SQL、SQLite、DuckDB、ClickHouse、Doris、StarRocks、SelectDB、达梦 (Dameng)、Hive、Impala、Redis、Valkey、KeyDB、Trino** 等 34 种数据库。连接管理、SQL 开发、可视化表设计、结果集分析、数据导入导出、模拟数据生成与性能监控一站式完成。
 
 - **官网**：[https://dmsql.top](https://dmsql.top)
-- **操作文档**：[https://dmsql.top/docs](https://dmsql.top/docs)
-- **English docs**: [https://dmsql.top/docs?lang=en](https://dmsql.top/docs?lang=en)
 - **问题反馈 / 功能需求**：请到 GitHub 提交 [Issue](https://github.com/dmsql123/dmsql/issues) 或发送邮件至 [service@dmsql.top](mailto:service@dmsql.top)
 
 ---
@@ -19,7 +17,7 @@
 - **隐私安全**：密码通过本地 VS Code SecretStorage 硬件/系统级安全加密，安全保密，本地化保存。
 - **内置 MCP 与无编辑器独立 MCP / CLI 支持**：开箱支持 Cursor、VS Code 等编辑器内 AI 智能体直接感知库表结构与执行 SQL（详见 [MCP 支持](https://dmsql.top/docs/MCP)）；同时提供 `dmsql` 命令行与双模 stdio MCP（详见 [独立 MCP 与 CLI](https://dmsql.top/docs/%E7%8B%AC%E7%AB%8BMCP%E4%B8%8ECLI)），可接入 **Claude Code**、**Codex**、**Antigravity**、**Claude Desktop** 等外部客户端——编辑器开启时自动桥接转发，**关闭编辑器后依然可独立直连数据库**。凭据经本地 `AES-256-GCM` Vault 跨进程加密隔离，默认只读且支持 MCP `elicitation` 写入确认，MCP 返回与配置文件中零密码暴露。
 - **可视化表结构设计器**：支持可视化新建/修改表结构，字段类型、主键、自增、索引、外键约束一站式图形化配置与 DDL 预检。
-- **智能模拟数据生成器**：支持基于字段语义的 Faker 模拟数据生成（42+ 内置语义类型），并支持配置 OpenAI/DeepSeek 协议通过 AI 生成逼真测试数据。
+- **智能模拟数据生成器**：支持基于字段语义的 Faker 模拟数据本地生成（42+ 内置语义类型），并支持配置 OpenAI/DeepSeek 协议通过 AI 生成逼真测试数据。
 - **高级数据分析网格**：基于 AG Grid 构建，支持行列数据转置 (Transpose)、透视模式 (Pivot)、单元格/行深度检视器、DBeaver 风格选择与在线数据编辑持久化。
 - **数据迁移与导入导出**：支持 CSV、Excel (xlsx)、JSON、SQL 脚本导出；支持跨库/跨表数据抽取及本地文件批量导入（含智能列映射与主键冲突策略）。
 - **实时监控与历史审计**：提供活动会话监控（Session Monitor）与 Kill 连接功能；全量 SQL 执行历史可追溯、可搜索与一键复用。
