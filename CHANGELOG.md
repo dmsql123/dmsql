@@ -6,6 +6,34 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.26] - 2026-12-03
+
+### 优化
+
+- **表格保存更安全，只读提示更清楚**：
+  - 在表格里修改、新增或删除多条数据时，会作为一个整体一起提交，中途只要有一步失败就会全部自动撤销，不用担心改了一半；
+  - 操作没有主键的表（或查询结果没带出主键）时，保存前会让你勾选要按哪些列匹配数据，防止误改或误删其他行，也支持一次删掉完全相同的重复行；
+  - 精简了重复的删除确认弹窗，如果当前查询结果无法编辑，鼠标悬停在操作按钮上会直接告诉你具体原因（如包含多表关联、分组汇总等）。
+- **精简表格自定义主题设置**：清理了几个不再使用的旧主题配置项，界面设置更清爽，原来保存过的旧配置会自动兼容。
+
+### 修复
+
+- **修复表格连续多选行问题**：修复点击行号后按住 `Shift` 无法连续选中多行的问题，现在可以正常用 `Shift` 连选多行了。
+
+---
+
+### Improvements
+
+- **Safer Table Saves & Clearer Read-Only Tips**:
+  - Saving multiple edits, inserts, or deletes from the result grid now succeeds or rolls back together—if anything goes wrong partway through, no partial changes are left behind;
+  - When updating or deleting rows in a table without a primary key (or missing key columns in the result), you can pick which columns to match before saving to avoid changing unintended rows, and cleanly remove identical duplicate rows together;
+  - Removed extra delete confirmation popups for smoother editing, and toolbar tooltips now explain clearly why a query result is read-only (such as joins or grouped summaries).
+- **Cleaner Grid Theme Settings**: Removed outdated, unused theme options to keep custom theme settings simple while remaining compatible with older configurations.
+
+### Bug Fixes
+
+- **Grid Multi-Row Selection Fix**: Fixed an issue where holding `Shift` and clicking row numbers failed to select a continuous range of rows.
+
 ## [0.9.25] - 2026-12-03
 
 ### 新增
@@ -693,28 +721,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **SQL Server Driver Download 404 Fix**: Fixed a 404 error caused by requesting non-existent `tedious@18.7.1`, upgrading to `tedious@19.2.2` with all necessary runtime dependencies bundled.
 - **SQL Server Routine Definition Syntax Fix**: Fixed a syntax error where viewing SQL Server function or procedure definitions incorrectly sent MySQL-style `SHOW CREATE` statements, replacing it with native catalog queries.
-
-## [0.8.42] - 2026-10-27
-
-### 新增
-
-- **支持 Apache Impala 数据库**：连接图库新增 Apache Impala 原生数据库卡片，预置默认端口 21050、NOSASL 认证模式及 `impala` Kerberos 服务名。
-
-### 修复
-
-- **HiveServer2 握手卡死修复**：修复 Hive 会话协议版本不匹配导致连接卡死超时的问题，增加协议版本向下自适应协商与重连机制，全部失败时提示核对 NOSASL 与 HTTP 端口。
-- **Trino 动态驱动依赖缺失修复**：修复 Trino 动态驱动因缺少 `form-data` 依赖导致已安装却报找不到 `trino-client` 的问题；补齐安装依赖并为损坏的驱动缓存提供自动重新下载机制。
-- **Trino 视图与特殊表名打开失败修复**：修复 Trino 视图检索以及包含点号的特殊表名（如 JMX 指标表）因未严格分段转义导致无法打开浏览的问题。
-
----
-
-### Added
-
-- **Apache Impala Support**: Added native Apache Impala database card in the connection gallery, preset with default port 21050, NOSASL authentication mode, and `impala` Kerberos service name.
-
-### Bug Fixes
-
-- **HiveServer2 Handshake Hang Fix**: Fixed connection timeout and hang issues caused by Hive protocol version mismatches; added automatic downward protocol version negotiation and reconnection fallback with clear troubleshooting hints.
-- **Trino Dynamic Driver Dependency Fix**: Fixed an issue where the Trino driver failed to load `trino-client` due to missing `form-data` dependency; bundled required dependencies and added automatic re-download recovery for broken driver caches.
-- **Trino Views & Special Table Open Fix**: Fixed an issue where Trino views or dotted table names (such as JMX metrics tables) failed to open due to improper identifier quoting.
 
