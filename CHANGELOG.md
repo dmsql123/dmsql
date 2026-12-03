@@ -6,6 +6,48 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.25] - 2026-12-03
+
+### 新增
+
+- **模拟数据本地 + AI 混合生成**：打破原本「本地 / AI」二选一模式，升级为「自定义列规则 / AI 生成 / 跨表引用规则」分标签配置；仅明确加入「AI 生成」页签的字段调用 AI 生成，其余列自动使用本地规则高速生成，兼顾生成速度、成本与复杂字段准确度，预览表头以 `AI` 标签清晰标识。
+- **模拟数据精细化列规则与导出 SQL**：
+  - 预览操作栏新增「复制插入 SQL」按钮，可一键复制与当前数据库方言一致的多行 `INSERT` 语句（自动跳过自增与未参与列）；
+  - 新增「参与列」多选筛选及列级「空值 (NULL)」、「自定义文本」、「不生成（跳过列）」规则，支持仅对指定字段生成并由数据库自动填充其余默认值。
+
+### 优化
+
+- **模拟数据面板交互与 AI 配置体验升级**：
+  - 自动合并中英文词库识别列名与表注释（移除冗余的语言切换项），将内置生成器按业务语义分组并根据字段类型智能预选默认规则；简化规则页签布局与深色模式文字对比度，单页结果隐藏多余翻页按钮，表格以斜体标记清晰区分 `[NULL]` 与跳过列；
+  - 精简面板常驻配置区：当包含 AI 列且尚未配置接口时，点击生成即自动弹出连接配置与连通性测试向导，验证通过后自动保存并无缝继续生成。
+
+### 修复
+
+- **`.sql` 脚本导入智能解析 `INSERT` 语句**：修复导入 `.sql` 文件时未解析语句内容的问题，支持多方言 `INSERT / REPLACE`、多组 `VALUES`、转义字符、`NULL` 还原、省略列名自动对齐目标表字段及多表导出文件自动筛选，遇到无效脚本时给出清晰提示。
+- **聚合与派生查询只读保护**：修复单表含 `GROUP BY`、聚合函数、`DISTINCT`、`HAVING`、派生子查询或 `WITH` CTE 等不可直接回写的结果集被误判为可编辑的问题，同时保留源表字段注释显示以及仅 `WHERE` 含子查询单表查询的可编辑能力。
+- **模拟数据面板交互与多库兼容修复**：修复取消确认插入弹窗后按钮卡在「插入中…」的状态问题；修复第 2 页及以上双击编辑错改第 1 页且未即时刷新的问题；修复跨表引用规则在 Oracle、SQL Server、达梦数据库下因分页语法导致的采样失败问题。
+
+---
+
+### Added
+
+- **Hybrid Local + AI Mock Data Generation**: Replaced the rigid Local-vs-AI toggle with a unified tabbed workflow (`Custom Column Rules` / `AI Generation` / `Cross-Table References`). Only columns explicitly placed under **AI Generation** call the AI model, while all other columns use fast local generators—balancing speed, cost, and accuracy—with `AI` badges in preview headers.
+- **Granular Column Rules & Copy Insert SQL**:
+  - Added a **Copy INSERT SQL** button next to **Confirm Insert** to copy dialect-aware batched `INSERT` statements while automatically skipping auto-increment and excluded columns;
+  - Added an **Included Columns** quick filter along with per-column **NULL**, **Custom Text**, and **Do Not Generate (Skip)** rules so excluded columns fall back to database defaults.
+
+### Improvements
+
+- **Mock Data Panel & AI Setup Polish**:
+  - Removed the redundant dictionary language option by merging English and Chinese semantic matching for column names and comments automatically; grouped built-in generators by business domain with type-aware defaults, improved dark-theme contrast, hid redundant pagination on single-page previews, and clearly styled `[NULL]` and skipped cells;
+  - Streamlined AI setup: removed the permanent key-entry section inside the panel; when AI columns are configured without an active setup, clicking **Generate** opens a guided setup & connection test dialog that saves settings and continues seamlessly.
+
+### Bug Fixes
+
+- **SQL File Import `INSERT` Parsing**: Fixed `.sql` file import failing to parse statement values—now supporting multi-dialect `INSERT / REPLACE`, multi-row `VALUES`, escaped strings, `NULL` values, column alignment when column lists are omitted, target-table filtering in multi-table dumps, and clear feedback when no valid `INSERT` statements exist.
+- **Read-Only Guard for Aggregate & Derived Queries**: Fixed single-table queries containing `GROUP BY`, aggregates, `DISTINCT`, `HAVING`, derived subqueries, or `WITH` CTEs being mistakenly treated as editable, while preserving source column comments and keeping simple single-table queries with `WHERE` subqueries editable.
+- **Mock Data Panel & Multi-DB Compatibility Fixes**: Fixed the insert button getting stuck on "Inserting..." after canceling confirmation; fixed inline editing on page 2+ modifying page 1 without refreshing; fixed cross-table reference sampling errors on Oracle, SQL Server, and Dameng caused by incompatible row-limit syntax.
+
 ## [0.9.24] - 2026-12-02
 
 ### 新增
@@ -675,32 +717,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 - **HiveServer2 Handshake Hang Fix**: Fixed connection timeout and hang issues caused by Hive protocol version mismatches; added automatic downward protocol version negotiation and reconnection fallback with clear troubleshooting hints.
 - **Trino Dynamic Driver Dependency Fix**: Fixed an issue where the Trino driver failed to load `trino-client` due to missing `form-data` dependency; bundled required dependencies and added automatic re-download recovery for broken driver caches.
 - **Trino Views & Special Table Open Fix**: Fixed an issue where Trino views or dotted table names (such as JMX metrics tables) failed to open due to improper identifier quoting.
-
-## [0.8.41] - 2026-10-26
-
-### 新增
-
-- **Oracle / 达梦表约束与触发器展示**：展开表节点支持展示唯一约束、检查约束、外键以及表级触发器，达梦自动解析 `TRIGGERING_TYPE`，并智能过滤 `SYS_C` 系统非空检查约束。
-- **Oracle 全对象元数据浏览**：模式下完整支持物化视图、队列、类型、包、同义词、Java、作业、调度器、数据库连接及回收站等丰富对象分组浏览；字典无权限时自动隐藏。
-- **过程与函数参数列表展示**：达梦与 Oracle 展开存储过程和函数支持查看参数名称、出入参方向（IN / OUT / IN OUT）与数据类型，函数独立呈现返回值定义。
-- **达梦模式表触发器分组**：达梦模式节点下新增「表触发器」对象分组，集中列出当前模式的全部表级触发器。
-
-### 修复
-
-- **清除错误右键菜单**：修复表、数据库、对象分组等非连接节点右键错误显示「断开连接」菜单的问题，仅保留在已连接的连接根节点上。
-- **Oracle 连接串服务名解析修复**：解决仅填写主机与端口时可能误连入监听默认库（如多租户实例根容器 CDB）的问题，确保配置的服务名 (Service Name) 或 SID 正确写入连接串。
-
----
-
-### Added
-
-- **Oracle & Dameng Table Constraints and Triggers**: Expanding table nodes now displays unique constraints, check constraints, foreign keys, and triggers; Dameng resolves `TRIGGERING_TYPE` correctly and system-generated `SYS_C` non-null constraints are filtered out.
-- **Oracle Comprehensive Object Catalog**: Expanding schemas now supports materialized views, queues, types, packages, synonyms, Java, jobs, scheduler, database links, and recycle bin; groups are gracefully hidden when dictionary permissions are missing.
-- **Procedure and Function Parameters Display**: Expanding procedures and functions in Dameng and Oracle displays parameter names, directions (IN / OUT / IN OUT), and data types, with functions explicitly showing return types.
-- **Dameng Schema Table Triggers Group**: Added a "Table Triggers" group under Dameng schema nodes to display all table triggers owned by the current user.
-
-### Bug Fixes
-
-- **Remove Erroneous Context Menus**: Fixed an issue where the "Disconnect" context menu incorrectly appeared on non-connection nodes (such as tables, databases, and object groups), ensuring it only displays on connected root nodes.
-- **Oracle Connection String Service Name Resolution**: Fixed an issue where connecting with only host and port could route to the listener's default database (often CDB$ROOT in multitenant instances), ensuring the configured Service Name or SID is properly included in the connection string.
 
