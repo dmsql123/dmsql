@@ -6,6 +6,40 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.28] - 2026-12-04
+
+### 新增
+
+- **更多数据库可以查看执行计划**：达梦、MariaDB、Oracle、SQL Server，以及 Doris、StarRocks、ClickHouse、Trino、Hive 的执行计划，现在也会整理成可折叠的计划树。
+- **执行计划会标出主要问题**：自动汇总总耗时、扫描行数、估算代价和索引使用情况，并提示全表扫描、写到磁盘、统计不准、特别慢的步骤，以及排序或临时表带来的开销。用智能体解释查询时，也会带回同样的问题摘要。
+
+### 优化
+
+- **执行计划面板重建**：顶部显示关键数字；计划树可以折叠，并标出每一步怎么读数据、占了多少时间；底部建议点一下就能定位到对应步骤；可以只看慢的路径，也可以展开完整 SQL、复制一份分析摘要。原来的原始结果仍然保留。
+
+### 修复
+
+- **PostgreSQL 分析**：查看实际执行计划时，同一条语句现在只会真正执行一次。
+- **Oracle 和 SQL Server**：修复执行计划会报语法错误。
+- **MySQL / Doris**：行数计算失败导致链接失效。
+
+---
+
+### Added
+
+- **Explain plans for more databases**: Dameng, MariaDB, Oracle, SQL Server, Doris, StarRocks, ClickHouse, Trino, and Hive plans now show as a foldable tree.
+- **Plans point out the main problems**: The panel summarizes total time, rows scanned, estimated cost, and index use, and flags full scans, disk spills, stale statistics, slow steps, and sort or temporary-table overhead. Asking the agent to explain a query returns the same summary.
+
+### Improvements
+
+- **Explain plan panel rebuilt**: Key figures sit at the top. The tree folds, and each step shows how it reads data and how much of the time it takes. A suggestion jumps straight to that step. You can focus on the slow path, expand the full SQL, and copy a short summary. The raw result view remains.
+
+### Bug Fixes
+
+- **PostgreSQL analyze**: An actual explain now executes the statement only once.
+- **Oracle and SQL Server**: Fixed a syntax error when viewing an execution plan.
+- **MySQL / Doris**: Counting rows no longer drops the connection.
+
 ## [0.9.27] - 2026-12-04
 
 ### 新增
@@ -681,24 +715,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
   - Fixed an issue where tables, views, and materialized views failed to list columns on systems without `attidentity`;
   - Fixed session monitor failures when `pg_stat_activity` lacks `backend_type`, smoothly displaying all active sessions;
   - Refined procedure and function definition inspection to cleanly retain only the `CREATE` statement.
-
-## [0.8.44] - 2026-10-29
-
-### 新增
-
-- **Doris 异步物化视图独立分组与刷新**：Doris 异步物化视图单独归入「物化视图」分组展示（不再与基表混在一起），支持专属的完整刷新 (`REFRESH MATERIALIZED VIEW ... COMPLETE`) 操作。
-
-### 修复
-
-- **Doris 无可用 Backend (BE) 时展开库报错修复**：修复在 Doris 仅有前端 (FE) 存活、无可用 BE 时因底层元数据字典查询报错导致展开数据库失败的问题；增加平滑降级容错，确保表与视图正常列出。
-
----
-
-### Added
-
-- **Doris Asynchronous Materialized Views Group & Refresh**: Doris async materialized views are now grouped under "Materialized Views" instead of being mixed with base tables, with support for complete refresh (`REFRESH MATERIALIZED VIEW ... COMPLETE`).
-
-### Bug Fixes
-
-- **Doris Expansion Fix Without Active Backends**: Fixed an issue where expanding a Doris database failed when only frontends (FE) were active without available Backends (BE); added smooth fallback to ensure tables and views are listed reliably.
 
