@@ -6,6 +6,22 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.27] - 2026-12-04
+
+### 新增
+
+- **结果表格可视化主题配色面板**：
+  - 在结果面板右下角设置菜单中新增「网格主题」快捷切换，支持跟随编辑器主题、DMSQL 经典配色以及 8 套浅色/深色精选预设一键切换；
+  - 点击「自定义主题配色…」可打开右侧调色抽屉，在不遮挡数据的情况下实时预览配色效果，支持常用颜色快速调整、细节样式折叠调节、透明度滑动、`JSON` 配置一键复制与导入，取消或按 `Esc` 可直接恢复原样。
+
+---
+
+### Added
+
+- **Visual Grid Theme Designer**:
+  - Added a quick **Grid Theme** switcher inside the bottom-right result grid settings menu, supporting Follow Editor Theme, DMSQL Classic, and 8 curated light/dark presets;
+  - Click **Customize Theme Colors…** to open a non-blocking side color drawer with live preview over your data, layered controls for core colors and fine-grained styles, opacity adjustments, contrast warnings, one-click JSON copy/import, and lossless revert on cancel or `Esc`.
+
 ## [0.9.26] - 2026-12-03
 
 ### 优化
@@ -685,40 +701,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Doris Expansion Fix Without Active Backends**: Fixed an issue where expanding a Doris database failed when only frontends (FE) were active without available Backends (BE); added smooth fallback to ensure tables and views are listed reliably.
-
-## [0.8.43] - 2026-10-28
-
-### 新增
-
-- **PostgreSQL / SQL Server 全对象元数据浏览**：
-  - PostgreSQL：模式下补齐外部表、聚合函数与独立索引，数据库节点支持浏览扩展插件 (Extensions)、事件触发器、表空间、外部数据封装器 (FDW) 与外部服务器。
-  - SQL Server：架构下补齐外部表、独立索引、序列、同义词、触发器与用户定义类型 (UDT)，数据库节点支持浏览数据库级触发器；展开过程与函数支持查看参数及返回值。
-- **ClickHouse 系统函数分组浏览**：数据库节点下新增函数分组，可直接查阅 `system.functions` 系统函数及说明，自动隐藏空的存储过程分组。
-
-### 优化
-
-- **连接失败诊断与错误提示增强**：优化数据库连接异常捕获与格式化展示，清晰呈现具体报错根因（如端口拒绝 `ECONNREFUSED`、鉴权失败等），避免泛化的空白提示。
-
-### 修复
-
-- **SQL Server 动态驱动下载 404 修复**：修复 SQL Server 驱动下载时请求不存在的 `tedious@18.7.1` 导致 404 失败的问题，升级为 `tedious@19.2.2` 并补齐启动依赖。
-- **SQL Server 过程与函数定义查看修复**：修复查看 SQL Server 函数和存储过程定义时误用 `SHOW CREATE` 报语法错误的问题，改为适配原生元数据解析。
-
----
-
-### Added
-
-- **PostgreSQL & SQL Server Comprehensive Object Catalogs**:
-  - PostgreSQL: Added foreign tables, aggregate functions, and indexes under schemas; added extensions, event triggers, tablespaces, foreign data wrappers (FDW), and foreign servers under databases.
-  - SQL Server: Added foreign tables, indexes, sequences, synonyms, triggers, and user-defined types (UDT) under schemas, plus database triggers under databases; expanding routines now details parameters and return types.
-- **ClickHouse System Functions Group**: Added a functions group under ClickHouse database nodes to inspect system functions and descriptions from `system.functions`, automatically hiding empty procedure groups.
-
-### Improvements
-
-- **Connection Failure Diagnostics & Error Details**: Improved database connection error reporting to explicitly present underlying causes (such as port `ECONNREFUSED` or authentication rejections) instead of blank or generic failure notices.
-
-### Bug Fixes
-
-- **SQL Server Driver Download 404 Fix**: Fixed a 404 error caused by requesting non-existent `tedious@18.7.1`, upgrading to `tedious@19.2.2` with all necessary runtime dependencies bundled.
-- **SQL Server Routine Definition Syntax Fix**: Fixed a syntax error where viewing SQL Server function or procedure definitions incorrectly sent MySQL-style `SHOW CREATE` statements, replacing it with native catalog queries.
 
