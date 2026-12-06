@@ -6,6 +6,50 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.29] - 2026-12-06
+
+### 新增
+
+- **ClickHouse 支持加密连接**：新建连接时可启用 HTTPS。使用默认加密端口 8443 时会自动开启加密；经 SSH 或代理转发时，仍按原始服务器域名完成证书校验。
+- **连接可标记使用环境**：连接可标记为开发、测试或生产。标记为生产后，资源树和状态栏会显示明显提示；执行写入、修改或删除前需要再次确认。
+- **可单独限制智能体访问**：每个连接可单独设置智能体的访问范围，包括跟随全局设置、禁止访问、仅允许查询，或与当前数据库用户的权限相同。
+- **连接成功后可自动执行初始化语句**：在高级设置中填写初始化 SQL 后，每次连接成功或断线重连后会按顺序执行，可用于设置 Hive 队列、切换 Oracle Schema 或调整 MySQL 会话时区。只读连接会跳过其中的写入语句。
+- **智能体查询增加超时限制**：通过智能体执行的查询默认在 60 秒后停止，可在设置中调整或关闭。在编辑器中手动执行的语句不受此限制。
+
+### 优化
+
+- **编辑字符串和注释时不再改动关键字**：光标位于单引号字符串，或行注释、块注释、PostgreSQL 美元引号内部时，不再弹出关键字补全，也不会把输入自动转为大写。
+- **批量操作在单项失败后继续执行**：一次截断或删除多个对象时，某一项失败不会中止其余项。结束后汇总成功与失败明细，并只刷新受影响的数据库。同时支持一次复制多个对象的名称。
+- **DuckDB 补齐 ATTACH 与 DETACH 的提示**：这两条语句现已支持语法高亮和代码补全。
+- **已连接的数据库可从菜单重新连接**：资源树中，已连接节点的右键菜单提供「重新连接」，会先断开再建立连接，并刷新表结构缓存。尚未连接的节点仍显示「连接」。
+- **关系图可按同名列显示逻辑连线**：关系图默认只显示数据库中的物理外键。勾选「同名连线」后，可按同名列或相同列注释临时画出虚线，用于表示可能的对应关系，不代表真实外键。
+
+### 修复
+
+- **连接中断后资源树会自动恢复**：MySQL 等连接因服务器超时、SSH 隧道中断或元数据查询超时而断开后，资源树不再继续显示为已连接。展开表或读取字段时会自动重新连接，不再提示尚未连接数据库。
+
+---
+
+### Added
+
+- **Encrypted connections for ClickHouse**: HTTPS can be enabled for a new ClickHouse connection. The default secure port 8443 turns encryption on automatically. Connections forwarded through SSH or a proxy still validate the certificate against the original server name.
+- **Connections can be labeled by environment**: A connection can be marked Development, Test, or Production. Production connections are clearly indicated in the object tree and status bar, and writing, changing, or deleting data requires a second confirmation.
+- **Agent access can be limited per connection**: Each connection can follow the global setting, block agent access, allow queries only, or grant the same permissions as the database user.
+- **Initialization SQL after connect**: SQL entered in Advanced Settings runs in order after each successful connection and after a reconnect. It can set a Hive queue, switch an Oracle schema, or adjust the MySQL session time zone. Read-only connections skip any write statements in that script.
+- **A time limit for agent queries**: Queries run by the agent stop after 60 seconds by default. The limit can be changed or turned off in settings. Statements run manually in the editor are not affected.
+
+### Improvements
+
+- **Keywords stay unchanged inside strings and comments**: While the cursor is inside a quoted string, a line comment, a block comment, or a PostgreSQL dollar-quoted block, keyword suggestions are not offered and typed text is not converted to uppercase.
+- **Batch actions continue after one item fails**: When several objects are truncated or dropped together, a failure on one item does not stop the rest. A summary lists what succeeded and what failed, and only the affected databases are refreshed. Names of multiple objects can also be copied at once.
+- **ATTACH and DETACH prompts for DuckDB**: Both statements now have syntax highlighting and completion.
+- **Reconnect from the object tree**: A connected node has a Reconnect command. It disconnects, connects again, and refreshes the cached table structure. A node that is not connected still shows Connect.
+- **Diagrams can show likely links by matching column names**: Relationship diagrams show physical foreign keys by default. Same-name Links draws temporary dashed lines for columns with the same name or the same comment. These lines indicate a possible relationship and are not real foreign keys.
+
+### Bug Fixes
+
+- **The object tree recovers after a dropped connection**: If MySQL or a similar connection drops because the server timed out, the SSH tunnel closed, or a metadata query timed out, the tree no longer stays marked as connected. Expanding a table or loading columns reconnects automatically instead of reporting that the database is not connected.
+
 ## [0.9.28] - 2026-12-04
 
 ### 新增
@@ -675,44 +719,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
   - Fixed function list, parameter, and definition errors in Greenplum 6 when `prokind` is absent;
   - Fixed routine parameter parsing when array returns as text, eliminating ghost parameters;
   - Fixed Schema expansion hanging on Yugabyte caused by blocked `pg_stat_replication` queries, adding a 3-second query timeout and auto-reconnection recovery for disconnected sessions.
-
-## [0.8.45] - 2026-10-30
-
-### 新增
-
-- **MariaDB 序列分组支持**：MariaDB 数据库节点下新增「序列 (Sequences)」独立对象分组，便于直观浏览与管理序列。
-- **数据库级系统内置类型展示**：支持 Schema 的数据库将系统内置数据类型提升至数据库节点下展示（与 Schema 并列），用户自定义类型保留在各 Schema 下，层级更加直观。
-
-### 优化
-
-- **资源树层级与聚合函数展示优化**：
-  - 支持 Schema 的数据库将「性能监控」统一挂载在数据库节点上，与 Schema 保持并列；
-  - PostgreSQL 族聚合函数严格按聚合元数据登记归类，仅出现在「聚合函数」分组，不再与普通函数重复混杂。
-
-### 修复
-
-- **openGauss / GaussDB 兼容性修复**：
-  - 修复系统字典缺少 `attidentity` 字段导致表、视图和物化视图无法列出字段的问题；
-  - 修复会话视图缺少 `backend_type` 字段导致性能监控无法查看活动会话的问题；
-  - 修复查看存储过程和函数定义时包含冗余杂质的问题，精准提取并保留 `CREATE` 语句主体。
-
----
-
-### Added
-
-- **MariaDB Sequence Group**: Added a dedicated "Sequences" object group under MariaDB database nodes for intuitive sequence browsing and management.
-- **Database-Level Built-in Types**: For databases with schemas, system built-in data types are now placed directly under the database node (alongside schemas), while user-defined types remain within their respective schemas.
-
-### Improvements
-
-- **Explorer Tree Hierarchy & Aggregate Functions Clean-up**:
-  - Placed the "Performance Monitor" node at the database root level alongside schemas for cleaner navigation;
-  - Categorized PostgreSQL-family aggregate functions strictly from `pg_aggregate`, displaying them exclusively under the aggregates group without mixing with regular functions.
-
-### Bug Fixes
-
-- **openGauss & GaussDB Compatibility Fixes**:
-  - Fixed an issue where tables, views, and materialized views failed to list columns on systems without `attidentity`;
-  - Fixed session monitor failures when `pg_stat_activity` lacks `backend_type`, smoothly displaying all active sessions;
-  - Refined procedure and function definition inspection to cleanly retain only the `CREATE` statement.
 
