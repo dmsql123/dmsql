@@ -6,6 +6,46 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.31] - 2026-12-09
+
+### 新增
+
+- **选中单元格可以看统计**：选中一块数据后，底部显示计数、非空、去重、求和、均值、最小、最大和中位数。点一下即可复制，可在底栏设置里关闭。
+- **可以把选中内容复制成 SQL**：支持 `IN` 列表、`INSERT`、`UPDATE`、`DELETE`、`REPLACE INTO`，以及对应的回滚语句。`UPDATE` 只包含选中的列。
+- **列上可以找重复值并控制数字显示**：可以只看重复值或只看唯一值，并高亮重复值和空值。长数字可以按文本显示，避免科学计数法，也可以加千分位或指定小数位。隐藏空列时，还可以隐藏每一行都相同的列。
+- **单元格可以一键筛选**：右键当前值，按等于、不等于、只看空值或排除空值筛选。
+- **结果页会标出连接环境**：生产、测试、开发分别用红、橙、绿条标在结果页签上。
+- **Excel 导出改为真正的工作簿**：多个结果可以分成多个工作表，或写在同一张表里。15 位以上的整数、雪花 ID 和带前导零的数字按文本写出，避免变成科学计数法。
+- **导出可以选表头并记住上次选项**：表头可以只用字段名、优先用注释，或字段名和注释各占一行。CSV 可以选择是否写入 BOM。文件名默认用当前结果页的名称。
+- **导入可以保存列映射**：列对应关系可以保存、套用和删除。某一列可以自动填入 UUID、当前时间、当前日期或自增序号。空字符串可以按空值写入，或保持原样。
+- **补全可以按中文注释和拼音查找**：输入注释或拼音首字母也能补全表和列。尚未执行的建表、加列语句，以及嵌套查询，也能推出列名。多表查询里没有重名的列可以省略表名前缀。按住 Ctrl 点击别名，或按 F12，可以跳到别名或公共表表达式的定义处。
+- **PostgreSQL 的提示信息单独显示**：执行时产生的 NOTICE 会显示在单独的输出页里。
+- **智能体可以搜索表和列**：可以用关键字同时搜索表名、列名和注释。
+
+### 优化
+
+- **PostgreSQL 的筛选不再因类型报错**：对数字、时间、UUID、JSON 等非文本列使用包含条件时，会先转成文本再比较。
+
+---
+
+### Added
+
+- **Selection statistics**: Selecting cells shows count, non-empty, distinct, sum, average, minimum, maximum, and median at the bottom. Click a figure to copy it. This can be turned off in the footer settings.
+- **Copy the selection as SQL**: Copy an `IN` list, `INSERT`, `UPDATE`, `DELETE`, `REPLACE INTO`, or the matching rollback statements. `UPDATE` includes only the selected columns.
+- **Find repeated values and control number display**: Show only duplicates or only unique values, and highlight duplicates and nulls. Long numbers can be shown as text to avoid scientific notation, with a thousands separator or a fixed number of decimals. Columns that contain the same value on every row can be hidden along with empty columns.
+- **Filter from a cell**: Right-click a value to keep matches, exclude matches, show only nulls, or hide nulls.
+- **Result tabs show the connection environment**: Production, test, and development connections are marked with a red, orange, or green bar.
+- **Excel export writes a real workbook**: Multiple results can go into separate sheets or be stacked on one sheet. Integers of 15 digits or more, snowflake IDs, and numbers with leading zeros are written as text so they do not become scientific notation.
+- **Export headers and remembered options**: Headers can use the field name, prefer the column comment, or use both on two rows. CSV can include or omit the UTF-8 BOM. The default file name comes from the current result tab.
+- **Saved column mappings for import**: Column mappings can be saved, applied, and deleted. A column can be filled with a UUID, the current time, the current date, or an increasing number. Empty strings can be imported as null or kept as empty.
+- **Completion by Chinese comments and pinyin**: Tables and columns can be found by their comments or pinyin initials. Unsaved create-table and add-column statements, and nested queries, also contribute column names. In a multi-table query, a column that is not ambiguous can omit its table prefix. Ctrl+click or F12 jumps to an alias or common-table-expression definition.
+- **PostgreSQL notices on their own page**: NOTICE messages from a statement appear on a separate output tab.
+- **The agent can search tables and columns**: A keyword can match table names, column names, and comments together.
+
+### Improvements
+
+- **PostgreSQL filters no longer fail on non-text columns**: A contains filter on a number, time, UUID, or JSON column is compared as text.
+
 ## [0.9.30] - 2026-12-08
 
 ### 优化
@@ -675,16 +715,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Project Connection Race Condition Fix**: Serialized project connection save and reload operations to eliminate race conditions where freshly saved connections could be overwritten by stale file snapshots.
-
-## [0.9.1] - 2026-11-02
-
-### 优化
-
-- 优化资源树加载速度，部分注册动作在加载展示树完成后进行。
-
----
-
-### Improvements
-
-- Optimized explorer tree loading performance by deferring non-essential provider registrations until after the connection tree is fully loaded.
 
