@@ -6,6 +6,20 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.32] - 2026-12-09
+
+### 修复
+
+- **远程窗口里的资源树**：在 WSL、SSH 或 Dev Container 中展开表分组时，节点不再失效。查看数据、表详情和 DDL 可以正常打开。
+- **Redis 长文本不再被截断**：键空间预览不再把长文本截成 500 个字符。编辑单元格时能看到完整内容，JSON 也可以正常解析。
+
+---
+
+### Bug Fixes
+
+- **The object tree in remote windows**: Expanding a table group in WSL, SSH, or a Dev Container no longer drops the tree item. View Data, table details, and DDL open normally.
+- **Redis long values stay complete**: Keyspace preview no longer cuts text at 500 characters. The cell editor shows the full value, and JSON parses correctly.
+
 ## [0.9.31] - 2026-12-09
 
 ### 新增
@@ -685,34 +699,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **[Hotfix] Project Connections Wipe Fix**: Fixed an issue where changing a project connection back to global could accidentally clear other existing connections in the project.
-
-## [0.9.2] - 2026-11-03
-
-### 新增
-
-- **连接归属目录层级选择**：新建或编辑连接表单新增所属目录选择器，支持自由选择将连接存放在资源树根目录或任意指定文件夹下，便于多连接结构化组织。
-
-### 优化
-
-- **资源树连接节点视觉精简**：移除资源树上项目专属连接的「项目」文字徽标，保持树节点视觉简洁纯净。
-- **项目连接隔离与全局自动清理**：将已有连接变更为项目连接保存时，自动从全局连接名单中移除对应记录，避免在其他工作区意外暴露。
-
-### 修复
-
-- **项目连接读写竞态修复**：优化保存项目连接与文件监听读取的执行时序为串行队列，彻底修复刚保存的连接可能被旧文件快照覆盖导致连接丢失的问题。
-
----
-
-### Added
-
-- **Target Folder Selection for Connections**: Added a folder selector in the connection form, enabling direct placement of new or edited connections into any explorer folder level or root directory.
-
-### Improvements
-
-- **Explorer Tree Label Streamlining**: Removed the "Project" badge from workspace connection nodes in the explorer for a cleaner, unified visual appearance.
-- **Project Connection Isolation & Global Cleanup**: Automatically purges identical connection records from the global store when migrated to workspace-scoped storage, preventing cross-workspace leakage.
-
-### Bug Fixes
-
-- **Project Connection Race Condition Fix**: Serialized project connection save and reload operations to eliminate race conditions where freshly saved connections could be overwritten by stale file snapshots.
 
