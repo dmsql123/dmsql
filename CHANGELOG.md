@@ -6,6 +6,50 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.33] - 2026-12-11
+
+### 新增
+
+- **SQL 可以折叠代码块**：用 `-- region` 和 `-- endregion` 把一段 SQL 折起来，也支持嵌套。
+- **星号可以展开成字段**：补全 `SELECT *` 或 `别名.*` 时，可以展开成具体字段名。
+- **格式化可以选择对齐方式**：可以按普通缩进、按列左对齐，或按列右对齐。
+- **智能体查询可以单独限时**：查数据、抽样或查看执行计划时，可以给这一次单独指定超时时间。
+- **Redis 可以按前缀搜键**：在键目录上按前缀搜索，例如 `session:*`。搜到的内容会完整显示。
+- **Doris 可以查看分区**：表详情的分区页显示分区列表，以及模型、分桶和副本的概况。
+- **MySQL 密码过期可以直接修改**：连接时如果密码已过期，会弹出窗口设置新密码，然后保存并重新连接。
+
+### 优化
+
+- **监控趋势改成折线图**：性能趋势显示时间和悬停读数，默认每 10 秒刷新一次。PostgreSQL 的会话列表增加「阻塞会话」，点击进程号可以找到堵住它的会话。
+- **SQL Server 可以删除普通数据库**：系统库 `master`、`tempdb`、`model`、`msdb` 不能删除。删除时可以选择先断开占用的连接。
+
+### 修复
+
+- **空闲连接不再算作长耗时**：MySQL 和 PostgreSQL 的监控里，空闲连接不再计入长时间运行的会话。
+- **导入 Excel 不再错位**：一行中间有空单元格时，后面的数据不会再往左挤。
+
+---
+
+### Added
+
+- **SQL regions can be folded**: `-- region` and `-- endregion` fold a block of SQL, including nested blocks.
+- **Star columns can expand to field names**: Completing `SELECT *` or `alias.*` can expand the star into the actual column list.
+- **Formatting can choose an alignment**: Indent normally, align columns to the left, or align them to the right.
+- **An agent query can have its own time limit**: A query, a sample, or an explain plan can be given a timeout for that one call.
+- **Redis keys can be found by prefix**: Search the key list with a pattern such as `session:*`. Matching values are shown in full.
+- **Doris partitions are visible**: The Partitions tab lists partitions and summarizes the model, buckets, and replicas.
+- **An expired MySQL password can be changed in place**: If the password has expired, a dialog sets a new one, saves it, and reconnects.
+
+### Improvements
+
+- **Performance trends use a line chart**: The chart shows the time and the value under the pointer, and refreshes every 10 seconds by default. PostgreSQL sessions include a blocking-session column. Clicking the process ID finds the session that is blocking it.
+- **SQL Server can drop an ordinary database**: `master`, `tempdb`, `model`, and `msdb` cannot be dropped. Dropping a database can first disconnect the sessions that are using it.
+
+### Bug Fixes
+
+- **Idle connections are no longer counted as long-running**: MySQL and PostgreSQL monitoring no longer treats idle connections as long-running sessions.
+- **Excel import keeps empty cells in place**: An empty cell no longer shifts the rest of the row to the left.
+
 ## [0.9.32] - 2026-12-09
 
 ### 修复
@@ -687,16 +731,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Connection Edit Cache Invalidation & Reconnect**: Fixed an issue where saving an edited connection did not disconnect the existing session or purge its in-memory and disk metadata caches, causing DuckDB and file databases to show 0 tables after updating file paths; also aligned metadata cache invalidation across connection nodes, schema nodes, and full explorer refreshes.
-
-## [0.9.3] - 2026-11-03
-
-### 修复
-
-- **【紧急修复】项目连接转全局配置丢失**：修复把一条项目连接改回全局连接时，可能导致项目里其他已有连接被误清空的问题。
-
----
-
-### Bug Fixes
-
-- **[Hotfix] Project Connections Wipe Fix**: Fixed an issue where changing a project connection back to global could accidentally clear other existing connections in the project.
 
