@@ -27,7 +27,6 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **重新执行会清掉旧结果**：关掉结果面板后再执行，旧结果和旧错误不会留下。多条语句跑完后会切到这一批新结果。
 - **Oracle 使用设置里的连接超时**。
-- **复制连接会带上隧道密码**：SSH 密码、私钥口令和代理密码会一并复制。
 - **连接串使用产品自己的协议**：OceanBase、TiDB、StarRocks 等不再退化成 `mysql://` 或 `postgresql://`。OceanBase 会带上 MySQL 或 Oracle 模式，导入时也能识别。#16
 
 ---
@@ -51,7 +50,6 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **Running again clears the old result**: After the result panel is closed, the next run does not keep the previous result or error. A batch of statements opens on the new tabs.
 - **Oracle uses the configured connection timeout**.
-- **Copy connection includes tunnel passwords**: The SSH password, private-key passphrase, and proxy password are copied with the connection.
 - **Connection strings use the product protocol**: OceanBase, TiDB, StarRocks, and similar databases no longer fall back to `mysql://` or `postgresql://`. OceanBase includes its MySQL or Oracle mode, and importing a string recognizes it. #16
 
 ## [0.9.34] - 2026-12-13
