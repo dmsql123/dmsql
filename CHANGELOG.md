@@ -6,6 +6,54 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.35] - 2026-12-14
+
+### 新增
+
+- **隧道和代理可以复用**：SSH、Socks 和 HTTP 代理可以从已有连接导入，也可以存成预设。预设更新后，使用它的连接会跟着更新。
+- **结果里可以按列名查找**：查找可以在数据和列名之间切换。宽表可以按列名或注释定位到列。
+- **筛选值可以按出现次数排序**：列筛选可以按值或按出现次数排列，并显示每个值出现了几次。
+- **日期可以换显示格式**：可以保持数据库原来的格式，或显示为 `YYYY-MM-DD`、`DD/MM/YYYY`、`MM/DD/YYYY`。复制和编辑仍用原来的值。
+- **导入可以选择文件编码**：可以在 UTF-8、GBK / GB18030 和 Windows-1252 之间切换，预览会按新编码重新读取。
+
+### 优化
+
+- **复制连接后直接打开编辑页**：方便接着改主机、库名或隧道。
+- **连接串带上隧道和代理**：复制和粘贴连接串时会带上 SSH、Socks 和 HTTP 代理参数。密码不会写进连接串。
+- **联合索引可以调整字段顺序**：索引里的字段可以直接前移或后移。
+- **Oracle 的 RAW(16) 显示为 UUID**：这类字段按标准 UUID 显示。SQL*Plus 的 `PROMPT` 行不会被当成要执行的语句。
+
+### 修复
+
+- **重新执行会清掉旧结果**：关掉结果面板后再执行，旧结果和旧错误不会留下。多条语句跑完后会切到这一批新结果。
+- **Oracle 使用设置里的连接超时**。
+- **复制连接会带上隧道密码**：SSH 密码、私钥口令和代理密码会一并复制。
+- **连接串使用产品自己的协议**：OceanBase、TiDB、StarRocks 等不再退化成 `mysql://` 或 `postgresql://`。OceanBase 会带上 MySQL 或 Oracle 模式，导入时也能识别。#16
+
+---
+
+### Added
+
+- **Tunnels and proxies can be reused**: SSH, SOCKS, and HTTP proxy settings can be imported from another connection or saved as a preset. Connections that use a preset pick up later changes to it.
+- **Find a column by name**: Search can look through cell values or column names. In a wide result, a column can be found by its name or comment.
+- **Filter values can be sorted by how often they appear**: A column filter can sort by value or by count, and each value shows how many times it appears.
+- **Dates can use another display format**: Keep the database format, or show `YYYY-MM-DD`, `DD/MM/YYYY`, or `MM/DD/YYYY`. Copy and edit still use the original value.
+- **Import can choose the file encoding**: Switch among UTF-8, GBK / GB18030, and Windows-1252. The preview is read again with the new encoding.
+
+### Improvements
+
+- **Copy connection opens the editor**: The new connection opens for editing, so the host, database, or tunnel can be changed immediately.
+- **Connection strings include the tunnel and proxy**: Copied and pasted strings include SSH, SOCKS, and HTTP proxy settings. Passwords are not written into the string.
+- **Composite index columns can be reordered**: A column in an index can move up or down directly.
+- **Oracle RAW(16) values appear as UUIDs**: Those values are shown as standard UUIDs. A SQL*Plus `PROMPT` line is not treated as a statement to run.
+
+### Bug Fixes
+
+- **Running again clears the old result**: After the result panel is closed, the next run does not keep the previous result or error. A batch of statements opens on the new tabs.
+- **Oracle uses the configured connection timeout**.
+- **Copy connection includes tunnel passwords**: The SSH password, private-key passphrase, and proxy password are copied with the connection.
+- **Connection strings use the product protocol**: OceanBase, TiDB, StarRocks, and similar databases no longer fall back to `mysql://` or `postgresql://`. OceanBase includes its MySQL or Oracle mode, and importing a string recognizes it. #16
+
 ## [0.9.34] - 2026-12-13
 
 ### 修复
@@ -699,20 +747,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Oracle Family Result Filter Syntax Fix**: Fixed an ORA-00911: invalid character syntax error when filtering results via WHERE conditions in Oracle, Dameng, and OceanBase Oracle mode, caused by a derived subquery alias starting with an underscore.
-
-## [0.9.5] - 2026-11-08
-
-### 修复
-
-- **Oracle 连接服务名防篡改保护**：修复在资源树 Schema 节点新建 SQL 查询时，错误将 Oracle 服务名（Service Name / SID）覆盖为 Schema 用户名，导致后续重新连接报 `NJS-518` 无法连接的问题。
-- **Oracle 超大数值与雪花算法 ID 精度保障**：修复 Oracle 查询 `NUMBER(19)` / Java `Long` 字段及雪花算法 ID 超过 53 位时因 JavaScript 浮点数转换导致精度丢失的问题，原生以高精度文本输出。
-- **Oracle 与达梦日期时间本地格式化**：修复 Oracle 和达梦查询结果中的日期/时间字段显示为带 `T` 和 `Z` 的 UTC ISO 字符串问题，统一格式化为符合习惯的本地时间格式 `YYYY-MM-DD HH:mm:ss`。
-
----
-
-### Bug Fixes
-
-- **Oracle Service Name Overwrite Protection**: Fixed an issue where opening a new SQL query on a Schema node mistakenly overwrote the Oracle Service Name / SID with the schema username, causing subsequent reconnection failures with `NJS-518`.
-- **Oracle Large Number & Snowflake ID Precision Fix**: Fixed precision loss on `NUMBER(19)`, Java `Long`, and 64-bit snowflake IDs exceeding 53 bits due to JavaScript IEEE-754 floating-point conversion by returning them as accurate strings.
-- **Oracle & Dameng DateTime Local Formatting**: Fixed query results displaying datetime values as UTC ISO strings with `T` and `Z`, standardizing them into the intuitive local format `YYYY-MM-DD HH:mm:ss`.
 
