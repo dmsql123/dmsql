@@ -6,6 +6,44 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.36] - 2026-12-15
+
+### 新增
+
+- **导入时可以暂时关掉外键检查**：MySQL、MariaDB、TiDB、OceanBase、PolarDB、TDSQL 和 SQLite 导入时可以先不检查外键，导完自动恢复。
+- **表结构的 DDL 可以切换格式**：DDL 页可以在格式化和原始语句之间切换，并记住选择。复制时复制当前看到的内容。
+- **SQL 格式化多了两种排版**：可以按 DataGrip 风格，或让主子句各自单独换行。
+
+### 优化
+
+- **写 SQL 时的提示更全**：MySQL、PostgreSQL、SQL Server、ClickHouse、DuckDB 会提示常用函数、类型和写法，括号里能看到参数，也有常用代码片段。库名、存储过程和局部变量也能提示。
+- **Oracle 和达梦的提示更全**：常用函数、伪列、系统包、序列和下一个值都会提示，悬停可以看到说明。
+- **补全能跟上正在写的语句**：先写表别名再回头填字段时能弹出列。INSERT 括号里不会重复提示已写过的列。MERGE 和多表 UPDATE 也能认出别名。
+- **PostgreSQL 生成列改成普通列时保留已有值**：PostgreSQL 13 及以上会去掉生成表达式，列里的数据还在。
+
+### 修复
+
+- **复制成 SQL 时，PostgreSQL 的二进制值可以执行**：`bytea` 会写成数据库能识别的十六进制写法。
+
+---
+
+### Added
+
+- **Import can skip foreign key checks**: MySQL, MariaDB, TiDB, OceanBase, PolarDB, TDSQL, and SQLite can turn foreign key checks off for the import, then turn them back on.
+- **Table DDL can switch format**: The DDL tab can show formatted or original text, and remembers the choice. Copy uses what is on screen.
+- **SQL formatting has two more layouts**: DataGrip style, or each main clause on its own line.
+
+### Improvements
+
+- **SQL suggestions cover more of what you type**: MySQL, PostgreSQL, SQL Server, ClickHouse, and DuckDB suggest common functions, types, and clauses, and show parameters inside parentheses. Common snippets are included. Schema names, procedure calls, and local variables are suggested too.
+- **Oracle and Dameng suggestions are broader**: Common functions, pseudocolumns, packages, sequences, and the next value are suggested, with a short description on hover.
+- **Suggestions follow the statement you are writing**: A table alias still offers its columns if you go back to fill them in. Columns already written in an INSERT list are not offered again. MERGE and multi-table UPDATE recognize aliases.
+- **Turning a PostgreSQL generated column into a normal column keeps its values**: On PostgreSQL 13 and later, the generated expression is dropped and the stored values stay.
+
+### Bug Fixes
+
+- **Copy as SQL can run PostgreSQL binary values**: `bytea` is written as a hex literal the database accepts.
+
 ## [0.9.35] - 2026-12-14
 
 ### 新增
@@ -733,16 +771,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
   - Refined database icon displays across the Explorer tree, editor CodeLens, and QuickPick menu;
   - Compatible databases now display their accurate brand logos instead of generic fallback icons;
   - QuickPick connection switcher now displays full-color official logos and precise product names.
-
-## [0.9.6] - 2026-11-09
-
-### 修复
-
-- **Oracle 族结果集过滤语法修复**：修复在 Oracle、达梦及 OceanBase Oracle 模式租户下使用结果集 WHERE 筛选时，因派生子查询别名以下划线开头违背 Oracle 标识符规范导致报 ORA-00911: invalid character 语法错误的问题。
-
----
-
-### Bug Fixes
-
-- **Oracle Family Result Filter Syntax Fix**: Fixed an ORA-00911: invalid character syntax error when filtering results via WHERE conditions in Oracle, Dameng, and OceanBase Oracle mode, caused by a derived subquery alias starting with an underscore.
-
