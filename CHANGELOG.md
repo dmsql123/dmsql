@@ -6,6 +6,42 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.37] - 2026-12-17
+
+### 新增
+
+- **导入和导出放在同一个工作台**：可以在导入和导出之间切换。导入可以新建表、设置标题行和数据开始行、映射字段、分开改类型和长度，并预览建表语句。导出可以一次导出一张或多张表，选列、加条件，底部能看到执行情况。
+- **拦截编辑器里的结构变更**：设置「DMSQL › 安全与资源树」勾选打开 `dmsql.safety.blockInteractiveDdl`。查询和改数据仍然可以执行。`CREATE`、`ALTER`、`DROP`、`TRUNCATE`、`RENAME` 会被拦住并提示。
+- **多条结果可以按语句分成多个文件**：导出时可以选择一个目录，每条语句的结果各写一个文件。
+
+### 优化
+
+- **表别名可以跳到定义处**：`UPDATE` 和 `MERGE` 里的表别名也可以转到定义。
+- **结果页签可以用快捷键切换**：`Alt` + 左右方向键可以循环切换多个结果。表头上的主键和字段类型图标有悬停说明。
+- **库和 Schema 上可以直接导出或导入**：在数据库或 Schema 节点可以开始批量导出，也可以把数据导入新建的表。
+
+### 修复
+
+- **只读连接也可以导出数据**：树上的「导出数据」不再被只读连接拦住。
+
+---
+
+### Added
+
+- **Import and export share one workspace**: Switch between importing and exporting. Import can create a table, set the header row and first data row, map columns, edit type and length separately, and preview the create-table statement. Export can write one table or many, choose columns, add a filter, and show progress at the bottom.
+- **Structure changes in the editor can be blocked**: In Settings, under DMSQL › Security & Explorer, turn on `dmsql.safety.blockInteractiveDdl`. Queries and data changes still run. `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, and `RENAME` are stopped, with a notice.
+- **Several results can be saved as separate files**: Choose a folder, and each statement's result is written to its own file.
+
+### Improvements
+
+- **A table alias can jump to its definition**: Aliases in `UPDATE` and `MERGE` can go to definition too.
+- **Result tabs can be switched with the keyboard**: `Alt` plus Left or Right cycles through result tabs. Primary-key and column-type icons in the header have a hover description.
+- **Export or import can start from a database or schema**: A database or schema node can start a batch export, or import data into a new table.
+
+### Bug Fixes
+
+- **A read-only connection can still export data**: Export Data on the tree is no longer blocked for a read-only connection.
+
 ## [0.9.36] - 2026-12-15
 
 ### 新增
@@ -753,21 +789,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **PL/SQL Composite Block Batch Execution Fix**: Fixed an issue where internal semicolons within triggers, procedures, functions, and package bodies were mistakenly split during batch execution, ensuring full `BEGIN ... END;` blocks run reliably.
 - **CodeLens Composite Block Range Detection**: Fixed an issue where placing the cursor on a trailing `END;` of a trigger or procedure isolated it as a standalone statement instead of recognizing the entire composite block.
-
-## [0.9.7] - 2026-11-09
-
-### 优化
-
-- **数据库品牌图标与界面展示优化**：
-  - 优化资源树、编辑器 CodeLens 与连接切换弹窗（QuickPick）等多处图标展示；
-  - 各类协议兼容库全面改为展示自身正确的官方品牌图标，不再退化显示通用图标；
-  - 连接切换弹窗（QuickPick）支持展示彩色品牌图标与更精准的产品名称。
-
----
-
-### Improvements
-
-- **Database Brand Icons and UI Display Improvements**:
-  - Refined database icon displays across the Explorer tree, editor CodeLens, and QuickPick menu;
-  - Compatible databases now display their accurate brand logos instead of generic fallback icons;
-  - QuickPick connection switcher now displays full-color official logos and precise product names.
