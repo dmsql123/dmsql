@@ -6,6 +6,32 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.39] - 2026-12-20
+
+### 优化
+
+- **表数据预览的排序与列筛选**：查看单表数据时，如果结果已经全部加载，列头排序和列筛选仍在本地完成。如果后面还有未加载的数据，或当前不在第一页，点击列头排序或应用列筛选会按条件重新查询整张表，翻页、连续加载和刷新后仍保持这些条件，并可与工具栏中的筛选条件一起生效。自定义 SQL 的结果仍只处理当前已加载的数据。
+- **仅看重复与仅看唯一**：列筛选面板不再提供「全部 / 仅看重复 / 仅看唯一」。结果全部加载完成后，列头右键菜单和列头菜单会出现「仅看重复」「仅看唯一」；选中后带勾选标记，再次点击即可取消。
+
+### 修复
+
+- **连续加载时的列排序**：连续加载模式下，结果网格可以像分页模式一样，通过列头或列头菜单对已加载的数据做升序或降序排列。
+- **筛选后的底栏行数**：结果已经全部加载到本地后，再使用列筛选或快速查找，底栏会显示筛出的行数和已加载总行数，例如 `2 / 262`。
+- **列高亮与数字显示格式**：切换「高亮重复值」「高亮 NULL」或数字显示格式后，网格会立即按新设置刷新。重复值和空值的高亮改为叠在单元格上，斑马纹、当前行和主题底色不再把它盖住。
+
+---
+
+### Improvements
+
+- **Sorting and column filters in table preview**: When viewing a single table, header sorting and column filters still run locally if the full result is already loaded. If more rows remain unloaded, or the view is not on the first page, clicking a column header or applying a column filter queries the whole table again. Those conditions stay in place across paging, continuous loading, and refresh, and they can be combined with the filter already set on the toolbar. Results from custom SQL still apply only to the rows already loaded.
+- **Duplicates and unique values**: The column filter panel no longer offers All, Duplicates, or Unique. After the full result is loaded, the column header context menu and the header menu show **Duplicates** and **Unique**. A selected item is marked, and clicking it again clears the filter.
+
+### Bug Fixes
+
+- **Column sorting during continuous loading**: In continuous-loading mode, the result grid can sort loaded rows in ascending or descending order from the column header or the header menu, the same way paging mode already could.
+- **Row count after local filtering**: After the full result is loaded, applying a column filter or quick search updates the footer to show the filtered row count and the loaded total, for example `2 / 262`.
+- **Column highlighting and number formats**: Turning on **Highlight duplicates**, **Highlight NULLs**, or a number display format refreshes the grid immediately. Duplicate and NULL highlights are drawn over the cell, so zebra stripes, the current row, and theme backgrounds no longer hide them.
+
 ## [0.9.38] - 2026-12-20
 
 ### 优化
@@ -745,17 +771,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 - **JSON Cell Raw Display & Text Write-back Fix**: Fixed an issue where PostgreSQL (`json` / `jsonb`) and MySQL (`JSON`) columns displayed as `[object Object]`. Cells now render verbatim raw database text (preserving spacing and key order, e.g., `{"n": 1, "name": "ann"}`), use `{ }` in column headers, and write back as text after editing.
 - **Multi-Statement Execution Records Loss Fix**: Fixed an issue where running multiple statements (such as `CREATE TABLE` and `INSERT`) while the results view had not finished opening could drop execution records, ensuring every statement is listed in the results tab.
 - **Database & Schema Multi-Level Scope Switching Fix**: Aligned active database and schema multi-level switching flow and session scope across database engines.
-
-## [0.9.9] - 2026-11-10
-
-### 修复
-
-- **Oracle / 达梦列默认值与非空顺序修复**：修复 Oracle、达梦及 OceanBase (Oracle 模式) 在建表、加列与改列时，因默认值生成在非空之后（`NOT NULL DEFAULT`）导致报错 `ORA-00907: missing right parenthesis` 的语法缺陷，纠正为标准的 `DEFAULT ... NOT NULL` 顺序。
-- **表结构设计器外键映射与保存校验修复**：修复在可视化表设计器中编辑已有外键的表结构时，因元数据未完整拆解引用列对导致保存被误拦截的问题；全数据库引擎统一规范复合外键「本表列 -> 引用列」列对解析。
-
----
-
-### Bug Fixes
-
-- **Oracle & Dameng Column Default and NOT NULL Ordering Fix**: Fixed an `ORA-00907: missing right parenthesis` syntax error in Oracle, Dameng, and OceanBase (Oracle mode) when creating or altering columns caused by placing default values after NOT NULL (`NOT NULL DEFAULT`), correcting the syntax order to `DEFAULT ... NOT NULL`.
-- **Table Structure Designer Foreign Key Mapping & Save Validation Fix**: Fixed an issue where saving an existing table with foreign keys was falsely blocked due to incomplete referenced column pair parsing; standardized composite FK column-to-referenced-column mapping across all database engines.
