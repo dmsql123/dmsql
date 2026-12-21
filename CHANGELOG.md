@@ -6,6 +6,20 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.41] - 2026-12-21
+
+### 优化
+
+- **导出格式文案与顺序**：统一导出工作台与结果面板侧边栏中的格式名称和排列顺序，并将 SQL IN 导出文件的头部注释与选项文案调整为更直观的描述。
+- **代码与打包产物清理**：统一规范结果网格与笔记本前端样式类名及内部标识，清理部分历史命名残留，减小并净化发布包内容。
+
+---
+
+### Improvements
+
+- **Export format labels and ordering**: Aligned format names and ordering between the Export workbench and the result grid sidebar, and updated the SQL IN option label and generated header comment for clarity.
+- **Code and bundle cleanup**: Standardized CSS class names, event identifiers, and internal naming across the result grid and notebook frontend, removing leftover legacy naming from the packaged build.
+
 ## [0.9.40] - 2026-12-21
 
 ### 新增
@@ -757,15 +771,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Result Grid Date/Time Persistence Fix**: Improved SQL generation when saving edited date and datetime cells across database engines. Oracle and Dameng now use `TO_DATE` / `TO_TIMESTAMP` functions to avoid `ORA-01861` format errors; PostgreSQL, MySQL, SQL Server, ClickHouse, and DuckDB format literals strictly according to column types, preventing redundant time components in date-only columns. (#8)
-
-## [0.9.11] - 2026-11-12
-
-### 修复
-
-- **行展开详情字段名排版修复**：优化结果网格行展开详情的字段名列宽与换行逻辑，避免短字段名被异常折行，展开区域高度随内容自适应。
-
----
-
-### Bug Fixes
-
-- **Row Detail Field Name Layout Fix**: Improved field-name column sizing and wrapping in expanded row details to avoid unintended line breaks on short field names, with panel height adapting to content.
