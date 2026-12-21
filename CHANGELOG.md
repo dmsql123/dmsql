@@ -6,6 +6,30 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.40] - 2026-12-21
+
+### 新增
+
+- **PostgreSQL 17 及以上的 Direct SSL 协商**：PostgreSQL、人大金仓、GaussDB、openGauss 连接在开启 SSL 后，可以再打开「Direct SSL 协商（PG 17+）」。开启后会跳过传统的 SSLRequest 往返，直接开始 TLS 握手。导入连接串时，也会识别 `sslnegotiation=direct` 或 `postgres`，以及 `sslmode=require`、`verify-ca`、`verify-full`。默认仍使用兼容协商，PostgreSQL 16 及以下不受影响。
+- **ClickHouse 的 BFloat16 类型**：类型目录、建表类型推断和字段类型图标现在会识别 `BFloat16` 与 `Array(BFloat16)`。
+
+### 修复
+
+- **JSON 导出中的非有限浮点数与大整数**：流式导出和结果面板的 JSON 导出会把 `NaN`、`Infinity`、`-Infinity` 以及大整数写成字符串，避免被写成 `null` 或导致导出失败。
+- **表预览列筛选中的反斜杠**：查看单表数据且筛选会重新查询整表时，条件中的反斜杠会按数据库方言正确转义。MySQL、ClickHouse、Hive 等按反斜杠转义处理，PostgreSQL 等按普通字符处理。等于、不等于、属于列表和模糊匹配在输入 `\` 时，都能按原值查询。
+
+---
+
+### Added
+
+- **Direct SSL negotiation for PostgreSQL 17 and later**: After SSL is enabled on a PostgreSQL, Kingbase, GaussDB, or openGauss connection, you can also turn on **Direct SSL negotiation (PG 17+)**. The connection then starts the TLS handshake directly and skips the traditional SSLRequest round trip. Connection-string import also recognizes `sslnegotiation=direct` or `postgres`, and `sslmode=require`, `verify-ca`, or `verify-full`. The default remains the compatible negotiation, so PostgreSQL 16 and earlier are unchanged.
+- **ClickHouse BFloat16 types**: The type catalog, table-creation type inference, and column type icons now recognize `BFloat16` and `Array(BFloat16)`.
+
+### Bug Fixes
+
+- **Non-finite numbers and large integers in JSON export**: Streamed export and JSON export from the result panel now write `NaN`, `Infinity`, `-Infinity`, and large integers as strings, so they are not turned into `null` and the export does not fail.
+- **Backslashes in table-preview column filters**: When viewing a single table and a filter queries the whole table again, backslashes in the condition are escaped for that database. MySQL, ClickHouse, Hive, and similar engines treat backslash as an escape character; PostgreSQL and similar engines treat it as a normal character. Equals, not-equals, list membership, and pattern matching now find the original value when the input contains `\`.
+
 ## [0.9.39] - 2026-12-20
 
 ### 优化
@@ -745,29 +769,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 ### Bug Fixes
 
 - **Row Detail Field Name Layout Fix**: Improved field-name column sizing and wrapping in expanded row details to avoid unintended line breaks on short field names, with panel height adapting to content.
-
-## [0.9.10] - 2026-11-12
-
-### 优化
-
-- **单元格详情编辑器升级**：单元格编辑弹窗的文本页改用与包声明面板相同的编辑器，支持 JSON 语法高亮、行号显示、括号匹配，以及多行格式化后的对象/数组折叠；编辑区高度自适应弹窗大小，文本页仅保留编辑器自身滚动条。
-- **结果网格自动列宽与配置优化**：自动列宽默认上限为 `360px`、短列下限为 `120px`（长文本悬停可查看全文，且支持手动拖拽调宽）；底栏设置（齿轮图标）及扩展配置均支持调整这两个阈值（`dmsql.grid.columnMinWidth` / `dmsql.grid.columnMaxWidth`）。
-
-### 修复
-
-- **JSON 单元格原文展示与写回修复**：修复 PostgreSQL（`json` / `jsonb`）与 MySQL（`JSON`）列在结果网格中显示为 `[object Object]` 的问题，现在按数据库原文（保留原始空格与键序，例如 `{"n": 1, "name": "ann"}`）展示，列表头图标使用 `{ }`，编辑后按文本写回。
-- **多语句执行记录丢失修复**：修复一次运行建表、插入等多条 SQL 语句且结果页面尚未打开完时，部分执行记录丢失的问题，确保结果页完整列出每一条语句的执行记录。
-- **当前库与 Schema 分级切换修复**：针对多层级数据库引擎规范当前库 / Schema 逐级切换流程与会话作用域。
-
----
-
-### Improvements
-
-- **Cell Inspector Text Editor Upgrade**: Upgraded the Text tab in the cell editor modal to use the same editor as the Package editor, adding JSON syntax highlighting, line numbers, bracket matching, and folding for multi-line formatted objects and arrays. The editor area adapts to modal height with only its own scrollbar.
-- **Result Grid Auto Column Width & Settings**: Set default auto-column width bounds to `120px` minimum and `360px` maximum (full content on hover, and manual column resizing remains supported). Both limits can be customized via the bottom-bar settings gear or extension settings (`dmsql.grid.columnMinWidth` / `dmsql.grid.columnMaxWidth`).
-
-### Bug Fixes
-
-- **JSON Cell Raw Display & Text Write-back Fix**: Fixed an issue where PostgreSQL (`json` / `jsonb`) and MySQL (`JSON`) columns displayed as `[object Object]`. Cells now render verbatim raw database text (preserving spacing and key order, e.g., `{"n": 1, "name": "ann"}`), use `{ }` in column headers, and write back as text after editing.
-- **Multi-Statement Execution Records Loss Fix**: Fixed an issue where running multiple statements (such as `CREATE TABLE` and `INSERT`) while the results view had not finished opening could drop execution records, ensuring every statement is listed in the results tab.
-- **Database & Schema Multi-Level Scope Switching Fix**: Aligned active database and schema multi-level switching flow and session scope across database engines.
