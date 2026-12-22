@@ -6,6 +6,42 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 如果您在使用过程中遇到任何问题或建议，欢迎前往 [GitHub Issues](https://github.com/dmsql123/dmsql/issues) 提交反馈！  
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [0.9.42] - 2026-12-22
+
+### 优化
+
+- **生产连接状态栏提示**：活跃连接标记为生产环境时，状态栏继续使用红色背景和 `[生产]` 前缀，并去掉容易被看成连接失败的警告三角图标。
+- **结果网格工具栏布局**：去掉结果网格和历史记录右侧常驻竖条，宽表可使用更多横向空间。行高密度和斑马纹改到右下角「网格设置」中调整。透视模式改为顶部工具栏按钮，紧挨「转置」；打开后展开右侧透视配置，平时保持满宽。
+- **列配置与快速查找**：列配置改为顶部工具栏下拉面板，可搜索列名、回车或点击定位目标列，并勾选显隐、拖拽调整顺序。快速查找改为放大镜按钮，打开后提示搜索范围为已加载数据；收起后若仍有关键字，按钮保持高亮并显示圆点。
+- **编辑操作按钮按需显示**：保存、撤销、重做仅在存在未保存修改或可撤销、重做记录时出现，常规浏览时隐藏。
+- **结果导出弹窗**：导出改为工具栏图标入口，打开居中弹窗。可分段选择导出范围，并以两行四列选择格式。
+- **CSV 长整数按文本导出**：结果导出和数据工作台的 CSV 导出增加「长整数 / 雪花 ID / 前导零转文本」选项。启用双引号包裹时，16 位及以上整数写成 Excel 可识别的文本，避免打开后变成科学计数法。关闭引号包裹时该选项不可用。
+- **Oracle 11g 远程库查询分页**：Oracle 12c 以下版本在分页和表预览中，若语句引用远程数据库链接，则不再额外套一层分页子查询，改由返回行数上限控制，降低跨库查询计划变差的风险。字符串、引号标识符和注释中的 `@` 不会被当成远程库引用。
+
+### 修复
+
+- **打包版 Excel 导出失败**：修复正式安装包导出 Excel 时因缺少运行依赖而失败的问题。
+- **XML 导出合法性**：流式导出和结果导出统一处理数字开头、`xml` 保留前缀、特殊字符和重名列名，并去掉 XML 1.0 不允许的控制字符、转义特殊字符，使导出文件可被标准解析器读取。
+- **非 MySQL 方言的 LIKE 字面量筛选**：表预览列头筛选和结果过滤在 SQLite、Oracle、SQL Server、达梦、Trino、DuckDB 以及 PostgreSQL 系列中，当筛选值包含 `%`、`_` 或 `\` 时补上转义声明，使通配符按字面匹配。
+
+---
+
+### Improvements
+
+- **Production connection status bar**: When the active connection is marked as production, the status bar still uses a red background and the `[Production]` prefix, and no longer shows a warning triangle that could be mistaken for a connection error.
+- **Result grid toolbar layout**: Removed the persistent vertical bar on the right of the result grid and history view, giving wide tables more horizontal space. Row density and zebra striping now live in the bottom-right Grid Settings menu. Pivot mode is a toolbar button next to Transpose; opening it shows the pivot panel on the right, and the grid stays full width otherwise.
+- **Column configuration and quick search**: Column configuration opens as a toolbar dropdown. You can search column names, press Enter or click to locate a column, toggle visibility, and drag to reorder. Quick search is a magnifying-glass button that states the search covers loaded data only; if a keyword remains after closing, the button stays highlighted with a dot.
+- **Edit actions shown on demand**: Save, Undo, and Redo appear only when there are unsaved changes or undo/redo history, and stay hidden during ordinary browsing.
+- **Result export dialog**: Export is a toolbar icon that opens a centered dialog. Scope is chosen with a segmented control, and formats are shown as a two-by-four card grid.
+- **CSV long integers written as text**: Result export and the data workbench CSV export add an option to write long integers, Snowflake IDs, and leading zeros as text. When quoting is enabled, integers of 16 or more digits are written in a form Excel treats as text, so they are not converted to scientific notation. The option is unavailable when quoting is turned off.
+- **Oracle 11g remote-link paging**: On Oracle versions below 12c, paging and table preview no longer wrap queries that reference a remote database link in an extra paging subquery. Row limits are applied by the driver instead, reducing the chance of a poorer remote query plan. `@` inside strings, quoted identifiers, and comments is not treated as a remote link.
+
+### Bug Fixes
+
+- **Packaged Excel export failure**: Fixed Excel export failing in the official install package because a runtime dependency was omitted.
+- **Valid XML export**: Streaming export and result export now normalize column names that start with a digit, use the reserved `xml` prefix, contain special characters, or collide after sanitizing. Illegal XML 1.0 control characters are removed and special characters are escaped, so the file can be read by a standard parser.
+- **LIKE literal matching on non-MySQL dialects**: Table-preview column filters and result filters on SQLite, Oracle, SQL Server, Dameng, Trino, DuckDB, and the PostgreSQL family now add an escape clause when the value contains `%`, `_`, or `\`, so those characters match literally.
+
 ## [0.9.41] - 2026-12-21
 
 ### 优化
@@ -751,23 +787,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **Dangerous SQL Guard & Confirmation Polish**: Streamlined confirmation for DROP, TRUNCATE, and unconstrained DELETE / UPDATE statements into a quick action prompt (confirm/cancel in one click, or press Esc to cancel).
 - **Table Details Trigger Layout & Navigation Polish**: Trigger definitions in the table details panel now display compactly on a single line with dynamic column width to prevent unintended horizontal scrollbars, featuring a "View Details" modal for formatted SQL preview and quick copying; clicking trigger nodes or "Table Triggers" in the resource tree now seamlessly navigates to the triggers tab of the corresponding table details panel. (#10)
-
-## [0.9.12] - 2026-11-13
-
-### 新增
-
-- **资源树数据表筛选记忆**：新增 `dmsql.tree.rememberTableFilter` 设置项（默认关闭），开启后可跨会话记住每个连接下勾选的数据表筛选状态，重新打开编辑器仍保持生效。(#9)
-
-### 修复
-
-- **结果网格日期时间回写修复**：优化各数据库引擎在结果网格编辑保存日期与时间字段时的 SQL 生成逻辑。Oracle、达梦规范使用 `TO_DATE` / `TO_TIMESTAMP` 避免 `ORA-01861` 格式错误；PostgreSQL、MySQL、SQL Server、ClickHouse、DuckDB 等按列类型生成标准字面量，纯日期列不再写入多余的时间部分。(#8)
-
----
-
-### Added
-
-- **Remember Table Filter in Resource Tree**: Added `dmsql.tree.rememberTableFilter` setting (disabled by default) to optionally persist checked table filter states per connection across editor restarts. (#9)
-
-### Bug Fixes
-
-- **Result Grid Date/Time Persistence Fix**: Improved SQL generation when saving edited date and datetime cells across database engines. Oracle and Dameng now use `TO_DATE` / `TO_TIMESTAMP` functions to avoid `ORA-01861` format errors; PostgreSQL, MySQL, SQL Server, ClickHouse, and DuckDB format literals strictly according to column types, preventing redundant time components in date-only columns. (#8)
