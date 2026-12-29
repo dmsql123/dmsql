@@ -2,117 +2,101 @@
 
 [English](./README.md)
 
-DMSQL 是一个 VS Code 数据库客户端扩展，支持 **MySQL、MariaDB、TiDB、OceanBase、PolarDB MySQL、TDSQL MySQL、GoldenDB、Oracle、PostgreSQL、CockroachDB、YugabyteDB、Greenplum、PolarDB PostgreSQL、瀚高、海量、优炫、人大金仓、GaussDB、openGauss、SQL Server、Azure SQL、SQLite、DuckDB、ClickHouse、Doris、StarRocks、SelectDB、达梦 (Dameng)、Hive、Impala、Redis、Valkey、KeyDB、Trino** 共 34 种数据库。管理连接、写 SQL、改表结构、查看结果、导入导出、生成测试数据和监控会话，都可以在编辑器里完成。
+DMSQL 是面向 VS Code 及兼容编辑器（Cursor、Windsurf、Trae、Antigravity 等）的数据库客户端扩展。连接管理、SQL 编辑、结果分析、可视化查询、数据流编排、结构与数据对比、备份还原以及 MCP 接入，都可以在编辑器内完成。
 
 - **官网**：[https://dmsql.top](https://dmsql.top)
+- **使用文档**：[https://dmsql.top/docs](https://dmsql.top/docs?lang=zh)
 - **问题反馈 / 功能需求**：请到 GitHub 提交 [Issue](https://github.com/dmsql123/dmsql/issues) 或发送邮件至 [service@dmsql.top](mailto:service@dmsql.top)
 
 ---
 
-![DMSQL](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/1.png)
+![DMSQL](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/overview.png)
 
-## 核心亮点
+## 支持的数据源
 
-- **中英双语**：界面默认跟随编辑器语言，也可以在设置 `Dmsql: Locale` 中固定为中文或英文。
-- **密码只存本机**：密码保存在 VS Code 的 SecretStorage 中，由系统加密，不会写进配置文件。
-- **内置 MCP，也能脱离编辑器使用**：Cursor、VS Code 里的智能体可以直接查看库表结构、执行 SQL（详见 [MCP 支持](https://dmsql.top/docs/MCP)）。另外提供 `dmsql` 命令行和独立 MCP（详见 [独立 MCP 与 CLI](https://dmsql.top/docs/%E7%8B%AC%E7%AB%8BMCP%E4%B8%8ECLI)），可以接入 **Claude Code**、**Codex**、**Antigravity**、**Claude Desktop**，编辑器关掉后也能连库。
-- **可视化表设计**：新建和修改表时，字段、类型、主键、自增、索引、外键都在界面上编辑，执行前先预览生成的 DDL。
-- **智能模拟数据生成器**：支持基于字段语义的 Faker 模拟数据本地生成（42+ 内置语义类型），并支持自定义配置AI协议生成更符合实际的测试数据。
-- **结果网格**：支持排序、筛选、SQL 条件、定时刷新、在线编辑（可撤销）、转置和透视。导出大结果时按页拉取，不会一次读进内存。
-- **导入导出**：可导出为 CSV、Excel、JSON、SQL；可以从本地文件导入，也可以从其他连接直接导入表数据，自动匹配列名，主键冲突时可选择报错、跳过或覆盖。
-- **会话监控和执行历史**：查看数据库当前会话，可结束指定会话；执行过的 SQL 都有记录，可以搜索，也可以重新打开。
-- **安全防护**：只读连接不能执行写操作；执行 DROP、TRUNCATE，以及不带 WHERE 的 DELETE、UPDATE 前会弹出确认。
+| 类别 | 数据源 |
+| :--- | :--- |
+| **主流关系型** | MySQL、MariaDB、TiDB、OceanBase、PolarDB MySQL、TDSQL MySQL、GoldenDB、Oracle、PostgreSQL、CockroachDB、YugabyteDB、Greenplum、PolarDB PostgreSQL、SQL Server、Azure SQL、SQLite |
+| **信创数据库** | 达梦 (Dameng)、人大金仓 (KingbaseES)、GaussDB、openGauss、瀚高 (HighGo)、海量 (Vastbase)、优炫 (UXDB) |
+| **分析型数仓** | ClickHouse、Apache Doris、StarRocks、SelectDB、DuckDB |
+| **大数据查询** | Apache Hive、Apache Impala、Trino |
+| **KV 缓存** | Redis、Valkey、KeyDB |
+| **本地数据文件** | Parquet、CSV、JSON、Excel、Arrow、Avro |
 
 ---
 
-## 即将推出
+## 核心亮点
 
-- **可视化查询构建器**：把表拖到画布上，连线设置关联，勾选字段、添加条件，SQL 随之生成。可以直接运行，也可以保存为视图。
-- **多结果集并排对照**：一次返回多个结果时，可以上下排列同时查看，不用来回切换标签；每块的高度可以单独调整。
-- **实体关系图 (ERD)**：把当前库的表和关联画成图，标出主键、外键和一对多关系。没有建外键的库，可以按字段名推断关联，也可以手动连线。选中的表可以直接发送到查询构建器。
-- **跨表数据搜索**：只知道一个订单号、手机号或用户 ID，却不知道在哪张表时，可以选一批表一起搜，命中的表和行会陆续列出。可以跳过大表，也可以中途停止。
-- **结构对比与同步**：对比两个库的表、字段、索引、外键和视图，勾选要同步的差异，按依赖顺序生成迁移脚本。删表、删字段默认不勾选。
-- **数据对比与同步**：对比两张表或两个查询结果，找出新增、缺失和改动的行，并生成同步语句。不同库的查询结果也能在本地做关联或合并。
-- **实时追踪新数据**：查看日志表、流水表时，只拉取新写入的行，新行会短暂高亮并自动滚到底部。可以随时暂停；只保留最近的一部分行，长时间运行也不会占满内存。
-- **MCP 安全护栏**：单独限制智能体的权限，不影响你自己的操作。可以设为只看结构、只读，或只允许访问指定的表。手机号、身份证号、邮箱等敏感数据会先脱敏再返回给智能体，你自己看到的仍是原始数据。
-- **一键隐藏空列**：宽表中没有数据的列可以一次隐藏。可以只隐藏全为 NULL 的列，也可以把空字符串一起算上；手动隐藏的列不受影响。
+- **中英双语**：界面默认跟随编辑器语言，也可通过 `dmsql.locale` 固定为中文或英文。
+- **凭据本地存储**：密码保存在 VS Code SecretStorage 中并由操作系统加密，不会写入配置文件。
+- **数据安全与脱敏**：只读连接禁止写入；执行 `DROP`、`TRUNCATE`、无 `WHERE` 的 `DELETE` / `UPDATE` 及可选的交互式 DDL 拦截前会弹出确认或直接阻止；生产环境标签提供色条提示与写操作二次确认。支持 [**数据脱敏规则中心**](https://dmsql.top/docs/%E6%95%B0%E6%8D%AE%E8%84%B1%E6%95%8F%E8%A7%84%E5%88%99%E4%B8%AD%E5%BF%83)（列级规则、敏感列自动扫描与 16 类内置 PII 检测器）及 [**AI 与 MCP 安全护栏**](https://dmsql.top/docs/AI%E4%B8%8EMCP%E5%AE%89%E5%85%A8%E6%8A%A4%E6%A0%8F)，统一作用于 AI/MCP、数据流、导出与结果网格。
+- **数据库备份与还原**：内置统一可视化备份还原工作台，提供 SQL 逻辑模式，并支持通过 [**原生备份与还原**](https://dmsql.top/docs/%E5%8E%9F%E7%94%9F%E5%A4%87%E4%BB%BD%E4%B8%8E%E8%BF%98%E5%8E%9F) 对接 MySQL、PostgreSQL、达梦及对应兼容库的原生命令行工具。
+- **会话监控与 SQL 历史**：查看当前活动会话（含 PostgreSQL `blocked_by` 阻塞会话列），支持终止指定会话；历史执行记录可搜索、筛选并重新打开。
+- **导入导出**：支持导出为 CSV、Excel、JSON、JSON Pretty、SQL `INSERT`、Markdown、HTML、XML 八种格式，大结果按页流式拉取；支持本地文件导入及跨库抽取，自动列映射并处理主键冲突（报错、跳过或覆盖）。
+- **模拟数据生成**：基于列名语义使用 Faker 本地生成测试数据（43 种内置语义类型），也可通过 `dmsql.ai.providerMode` 接入 AI 协议生成更贴近业务的样例数据。
+
+---
+
+## 可视化查询构建器、数据流与 ERD
+
+### 可视化查询构建器（Query Builder）
+
+将表拖入画布并连线配置关联，勾选字段、添加条件、子查询、CTE 与 `UNION` 分支，实时生成 SQL。支持跨层画布搜索定位、自然语言转查询、直接运行或保存为视图。详见 [**可视化查询构建器**](https://dmsql.top/docs/%E5%8F%AF%E8%A7%86%E5%8C%96%E6%9F%A5%E8%AF%A2%E6%9E%84%E5%BB%BA%E5%99%A8)。
+
+![Visual Query Builder](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/query-builder.png)
+
+### 可视化数据流（Data Flow）
+
+以 `.flow.json` 编排多步骤 SQL 工作流，自动解析 SQL 静态表级血缘（含逗号连表）、支持完整表名折叠与按需 Tooltip、画布全局搜索与定位。同时支持跨库数据传输、DuckDB 转换、质量门禁、本地命令、子流程编排及 `dmsql flow run` 命令行无头执行。详见 [**可视化数据流**](https://dmsql.top/docs/%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B0%E6%8D%AE%E6%B5%81) 与 [**Data Flow 高级节点**](https://dmsql.top/docs/DataFlow%E9%AB%98%E7%BA%A7%E8%8A%82%E7%82%B9)。
+
+![Visual Data Flow](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/data-flow.png)
+
+### 实体关系图（ERD）
+
+以只读关系图展示表结构、主键、外键与表间关联。无物理外键的库可按列名规则推断连线，支持局部范围联动、画布搜索与列行高亮，并可将选中表直接发送至查询构建器。详见 [**实体关系图 (ERD)**](https://dmsql.top/docs/%E5%AE%9E%E4%BD%93%E5%85%B3%E7%B3%BB%E5%9B%BE)。
+
+![Schema ERD](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/erd.png)
+
+---
+
+## 对比、同步与全局搜索
+
+- [**结构对比与同步**](https://dmsql.top/docs/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94%E4%B8%8E%E5%90%8C%E6%AD%A5)：对比两个库的表、列、索引、外键与视图。内置跨方言同义写法归一化与标准类型词典，支持左侧多维检索、上下可拖拽分割线与单侧 DDL 复制，并按依赖顺序生成迁移脚本。
+- [**数据对比与同步**](https://dmsql.top/docs/%E6%95%B0%E6%8D%AE%E5%AF%B9%E6%AF%94%E4%B8%8E%E5%90%8C%E6%AD%A5)：支持内存哈希与流式归并双引擎，对比两张表或两个查询结果的新增、缺失与修改行，生成同步 DML；也可在本地对跨库结果集执行 Join 或 Union。
+- [**跨表全局数据搜索**](https://dmsql.top/docs/%E8%B7%A8%E8%A1%A8%E5%85%A8%E5%B1%80%E6%95%B0%E6%8D%AE%E6%90%9C%E7%B4%A2)：已知订单号、手机号或 ID 而不确定所属表时，可在多张表中并行搜索并流式返回命中记录，支持跳过大表、超时控制与随时中止。
+
+![Schema Compare & Sync](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/schema-compare.png)
+
+---
+
+## MCP 与独立 CLI
+
+当前窗口内的对话工具可以直接复用已保存的连接，无需另行配置 `mcp.json`，也不用在对话中粘贴密码。
+
+- **先查结构再写 SQL**：支持检索库表、列、索引与执行计划（`dmsql_search_schema`、`dmsql_explain_query`），减少列名错误。
+- **默认只读**：默认开放查询、抽样与执行计划；写操作需单独开启并逐次确认，只读连接禁止写入。
+- **凭据隔离**：返回内容不包含密码、密钥与连接串，并限制返回行数、查询超时与字段长度。
+- **独立模式**：**Claude Code**、**Codex**、**Antigravity** 和 **Claude Desktop** 可通过 `dmsql` CLI 与独立 MCP 复用同一批连接。编辑器打开时经由编辑器转发，关闭后直接连接数据库。
+
+详见 [**MCP 支持**](https://dmsql.top/docs/MCP)、[**AI 与 MCP 安全护栏**](https://dmsql.top/docs/AI%E4%B8%8EMCP%E5%AE%89%E5%85%A8%E6%8A%A4%E6%A0%8F) 与 [**独立 MCP 与 CLI**](https://dmsql.top/docs/%E7%8B%AC%E7%AB%8BMCP%E4%B8%8ECLI)。
+
+---
+
+## 日常开发与分析体验
+
+- **SQL 编辑器与执行**：支持多方言切分、Oracle / 达梦 / SQL Server / OceanBase Oracle 匿名块直接执行、自动补全（含中文注释/拼音联想与 `SELECT *` 展开）、5 种格式化风格、自定义列注释与执行计划分析（Explain & Analyze）。详见 [**SQL 执行与交互**](https://dmsql.top/docs/sql%E6%89%A7%E8%A1%8C%E4%B8%8E%E4%BA%A4%E4%BA%92) 与 [**解释与分析**](https://dmsql.top/docs/explain-analyze?lang=zh)。
+- **结果面板与表格工具**：支持翻页/滚动追加、[**多结果集并排对照**](https://dmsql.top/docs/%E5%A4%9A%E7%BB%93%E6%9E%9C%E9%9B%86%E5%B9%B6%E6%8E%92%E5%AF%B9%E7%85%A7)、[**实时数据追踪**](https://dmsql.top/docs/%E5%AE%9E%E6%97%B6%E6%95%B0%E6%8D%AE%E8%BF%BD%E8%B8%AA)、[**隐藏空列**](https://dmsql.top/docs/%E4%B8%80%E9%94%AE%E9%9A%90%E8%97%8F%E7%A9%BA%E5%88%97)、弹出式行明细面板、事务回写与无主键匹配列弹窗、连续选列与底栏选区统计、SQL `WHERE` 过滤池、转置与数据透视、以及可视化网格配色自定义。详见 [**网格交互与排版**](https://dmsql.top/docs/%E7%BD%91%E6%A0%BC%E4%BA%A4%E4%BA%92%E4%B8%8E%E6%8E%92%E7%89%88)。
+- **数据库浏览器与表结构设计**：左侧四级对象树支持文件夹分组、名称筛选、大库懒加载、异步行数与 Redis Key 前缀搜索；图形化表设计器支持字段、主键、自增、索引（含复合索引调序）与外键编辑，执行前预览 DDL。详见 [**数据库浏览器**](https://dmsql.top/docs/%E6%95%B0%E6%8D%AE%E5%BA%93%E6%B5%8F%E8%A7%88%E5%99%A8) 与 [**可视化表设计**](https://dmsql.top/docs/%E5%8F%AF%E8%A7%86%E5%8C%96%E8%A1%A8%E8%AE%BE%E8%AE%A1)。
 
 ---
 
 ## 快速开始
 
 1. 点击左侧活动栏的 **DMSQL** 图标，打开数据库浏览器。
-2. 点击 **+ 新建连接**（或在命令面板执行 `DMSQL: 新建连接`），选择数据库类型，按提示填写连接信息。
-3. 在树中展开连接即可自动连接，然后按 **连接 → 数据库/Schema → 表/视图/存储过程/函数/定时任务** 逐级浏览。
-4. 打开或新建一个 `.sql` 文件，选中要执行的语句后按 `Ctrl+Enter` / `Cmd+Enter`。也可以点编辑器右上角的 ▶：有选中时执行选中内容，没有选中时执行整个文件。
-5. 结果会显示在结果面板中。在表或视图上右键，还可以查看数据、修改结构、生成模拟数据和导入导出。
+2. 点击 **+ 新建连接**（或在命令面板执行 `DMSQL: 新建连接`），选择数据源并填写连接信息。
+3. 展开连接即可自动连接，按 **连接 → 数据库/Schema → 表/视图/存储过程/函数/定时任务** 逐级浏览。
+4. 在 `.sql` 文件中选中语句后按 `Ctrl+Enter` / `Cmd+Enter`（或点击右上角 ▶）执行；结果在结果面板中查看、编辑或导出。
 
 ---
 
-## MCP
-
-当前窗口里的智能体可以直接使用你已保存的连接，不需要另外配置 `mcp.json`，也不用把密码发到对话里。
-
-- **先看表再写 SQL**：智能体会先查看表、字段和索引，再写 SQL，减少写错列名。
-- **默认只读**：可以查询、抽样和查看执行计划。插入、更新和改表需要先开启写权限，每次执行前还会询问你。只读连接始终不能写。
-- **不暴露密码**：返回给智能体的内容不含密码、密钥和连接串；返回的行数和字段长度也有上限，避免把整张表塞进对话。
-- **窗口之间互不干扰**：每个编辑器窗口只使用自己的连接，不会串到其他项目。
-- **关掉编辑器也能用**：Claude Code、Codex、Antigravity、Claude Desktop 可以使用同一组连接。编辑器开着时经由编辑器转发，关掉后直接连库，凭据在本机加密保存。
-
-更多说明见 [MCP 支持](https://dmsql.top/docs/MCP) 和 [独立 MCP 与 CLI](https://dmsql.top/docs/%E7%8B%AC%E7%AB%8BMCP%E4%B8%8ECLI)。
-
----
-
-## 数据库浏览器 (Explorer)
-
-侧边栏以树的形式展示，从连接一直到字段。连接可以分文件夹管理，也可以按名称筛选；分组节点上会显示对象数量，字段上会标出主键和注释。
-
-在表和视图上可以查看数据、结构和建表语句，也可以修改表结构、生成测试数据、导入导出。数据库支持备份和还原。存储过程和函数可以查看定义，定时任务可以启用或停用。
-
----
-
-## 可视化表结构设计器 (Table Designer)
-
-新建或修改表时不用手写 `ALTER`。字段、类型、主键、自增、索引和外键都在一个表格里编辑，外键还可以设置删除和更新时的行为。
-
-保存前会先列出要执行的 DDL，确认后才会执行。
-
----
-
-## 结果面板 (Result View)
-
-查看数据、执行 SQL、查看执行计划和历史记录都在结果面板中，各自单独成页。一次执行多条语句时，每条语句的结果也分页显示。
-
-- **翻页和连续加载**：大结果可以分页查看，也可以在滚动到底部时自动加载下一页。
-- **在线编辑**：可以直接修改单元格、新增和删除行，改错了可以撤销。只读连接不能编辑。有主键时按主键删除，没有主键时按整行匹配。
-- **SQL 条件**：输入的条件会加到查询里，重新从数据库取数，而不只是在页面上过滤已加载的行。
-- **定时刷新**：按设定的间隔自动重新查询，适合观察还在变化的数据。
-- **转置**：行和列互换显示。
-- **数据透视**：把列拖到行分组、列标签和指标中，指标支持计数、去重计数、求和、平均值、最大值和最小值。透视只统计已加载的行，需要统计全部数据时先加载全部。不能和转置同时使用。
-- **列操作**：可以隐藏、固定和调整列的顺序，列头会标出主键和自增列。
-- **复制和导出**：可以复制选中的内容，也可以把结果导出为 CSV、Excel、JSON 或 `INSERT` 语句。
-- **执行计划和历史**：解释和分析的结果单独显示，可以按树形查看计划。历史记录里能找到执行过的语句，打开时会回到原来的连接，但不会自动执行。
-- **外观**：行高、斑马纹、表头和网格颜色都可以自定义，也可以跟随编辑器主题。
-
----
-
-## 常用配置项
-
-| 配置项 | 说明 |
-| --- | --- |
-| `dmsql.locale` | 界面语言。默认跟随编辑器，也可以固定为中文或英文。命令面板和设置页的标题始终跟随编辑器语言。 |
-| `dmsql.resultLocation` | 结果面板的位置：编辑器下方（默认）、右侧或新标签页。 |
-| `dmsql.pageSize` | 结果每页的行数，默认 200。 |
-| `dmsql.pagingMode` | 翻页方式：分页（一页替换一页）或连续加载（滚动到底部自动加载下一页）。 |
-| `dmsql.maxRows` | 单次查询最多返回的行数。默认 0，表示不限制。 |
-| `dmsql.security.confirmDangerousSql` | 执行 `DROP`、`TRUNCATE`，以及不带 `WHERE` 的 `DELETE`、`UPDATE` 前弹出确认。默认开启。 |
-| `dmsql.tree.showTableStats` | 展开表列表时显示预估行数和占用空间。表很多、展开变慢时可以关闭。 |
-| `dmsql.editor.autoUpperCaseKeywords` | 输入或补全时把 SQL 关键字转为大写。默认开启。 |
-| `dmsql.autoCommit` | 执行 DML/DDL 后自动提交事务，默认开启。主要影响 Oracle 这类默认不自动提交的数据库。 |
-| `dmsql.grid.themeMode` | 结果网格的主题：跟随编辑器（默认）、DMSQL 经典配色或自定义。 |
-| `dmsql.grid.density` | 行高：紧凑、标准（默认）、宽松。 |
-| `dmsql.mcp.allowWrite` | 是否允许 MCP 写库，默认关闭。开启后每次写入前仍会确认，只读连接仍然不能写。 |
-
----
-
-**问题反馈 / 功能需求**：请到 GitHub 提交 [Issue](https://github.com/dmsql123/dmsql/issues) 或发送邮件至 [service@dmsql.top](mailto:service@dmsql.top)
+完整配置项说明见 [**配置项导览**](https://dmsql.top/docs/%E9%85%8D%E7%BD%AE%E9%A1%B9%E5%AF%BC%E8%A7%88) · 问题反馈请提交 [**GitHub Issue**](https://github.com/dmsql123/dmsql/issues) 或发邮件至 [**service@dmsql.top**](mailto:service@dmsql.top)

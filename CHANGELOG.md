@@ -4,6 +4,36 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [1.0.0] - 2026-12-29
+
+### Added
+
+- **Visual Query Builder (`.dmsqb`) with AI Bidirectional Generation**: Compose joins, subqueries/CTEs, set operations, and predicate groups visually, and generate or validate `.dmsqb` files from natural language or existing SQL via MCP.
+- **Database ER Diagrams (ERD)**: Generate interactive entity-relationship diagrams from schemas or tables to inspect foreign keys and logical relationships, search tables and columns, and export images.
+- **Visual Data Flow (`.flow.json`) & Headless CLI Runner**: Build cross-database streaming pipelines, local multi-source transforms, quality gates, and nested subflows, and execute batch jobs with `dmsql flow run`.
+- **Schema Compare & Data Compare**: Compare tables, indexes, and constraints across dialects with sync SQL generation, and diff table data rows with generated writeback scripts.
+- **Cross-Table Global Data Search**: Search values and keywords across tables in a database or connection in parallel and jump straight to matching records.
+- **Native Backup & Restore**: Integrate native CLI tools (`mysqldump`/`mysql`, `pg_dump`/`pg_restore`/`psql`, `dexp`/`dimp`) for local and remote backup/restore jobs with live execution logs.
+- **AI / MCP Security Guard & Data Masking Center**: Configure role-based MCP read/write boundaries, automated masking rules for sensitive columns, and masked result previews.
+- **Result Grid Enhancements**: Officially released Hide Empty Columns, Split View comparison, and Live Tail streaming.
+- **Leading-Comma SQL Formatting Style & Keyword Casing Setting**: Added the `leadingComma` option to `dmsql.format.indentStyle` with vertically aligned leading commas in `SELECT` / `GROUP BY` / `ORDER BY`, aligned `AS` aliases (skipping overly long prefixes), aligned inline `--` comments, indented `JOIN ... ON` / `WHERE ... AND` clauses, CJK display-width handling, and nested subquery support. Added `dmsql.format.keywordCase` (`upper` / `lower` / `preserve`, defaulting to `upper`).
+
+### Improvements
+
+- **Explorer Object Count Preloading & Refresh Continuity**: Expanding a database or object group now renders nodes immediately while asynchronously preloading lightweight object counts in the background. Refreshing a table or group keeps loaded sibling counts in sync instead of clearing them.
+- **Result Grid Pivot Empty State & Drag UX**: Updated the bilingual empty-state guide for pivot mode and cleared leftover selection handles when switching modes. Replaced column-drag indicator glyphs with crisp inline SVGs and restyled the selection fill handle as a theme-adaptive `┘` corner bracket.
+- **UI Copy & Setting Descriptions Polish**: Standardized bilingual wording across settings, execution plan charts, import/export, MCP security notes, connections, and backup/restore dialogs for clearer, more objective guidance.
+
+### Bug Fixes
+
+- **Result Grid Context Menu & Copy As Submenu Viewport Adaptation**: Both the cell context menu and the Copy As submenu now adapt to the visible viewport based on their measured size (flipping upward or leftward when tight, and capping height with scrolling on compact panels). Also fixed the untranslated `Copy As` label in Simplified Chinese (`复制为`).
+- **Multi-Dialect Table Row Counts & Refresh Guards**: Added row count and estimate fallbacks for the PostgreSQL family, Doris, Oracle, Dameng, SQLite, and DuckDB, guarded batch exact counting on tables larger than 100 MB, and preserved unknown row counts for ClickHouse.
+- **Explorer Group Actions & Filter Isolation**: Added missing context and inline refresh bindings for 13 object group types and fixed cross-catalog filter/cache isolation issues.
+- **Whitespace Handling for Non-Text Columns on Import**: In Auto (non-text to NULL) mode, whitespace-only values targeting numeric or date columns are written as `NULL` to avoid conversion errors.
+- **Bare Carriage Return & Redis Command Safety Guards**: Fixed single-line comment parsing so statements after bare `\r` cannot bypass read-only or dangerous SQL checks, switched Redis administrative commands to subcommand allowlists with dangerous-command prompts, and aligned the MCP write classifier with the read-only guard.
+- **Stable Connection Order After Editing**: Saving, editing, or updating an existing connection now updates it in place instead of moving it to the end of the list.
+- **SQL Server Unqualified Query Save Target**: Saving edits from an editor query without a schema prefix now writes back to the login's default schema instead of the resource tree's current session schema.
+
 ## [0.9.43] - 2026-12-25
 
 ### Added
@@ -383,19 +413,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **Unsaved SQL Notebook Restart Recovery Fix**: Fixed an issue where unsaved SQL Notebooks (`.dmsnb`) could fail to open immediately after an IDE restart.
 - **Multi-Host MCP Registration & Transport Stability Fix**: Improved MCP host adaptation and transport stability in Cursor and other environments, supporting both Streamable HTTP and HTTP+SSE with isolated client sessions to prevent cross-talk, and automatically matching the active, database-matching, or sole saved connection when no connection ID is specified.
-
-## [0.9.14] - 2026-11-14
-
-### Added
-
-- **Visual Routine (Procedure & Function) Management Panel**: Double-clicking or clicking the hover icon on procedure/function nodes opens a dedicated visual management panel (with context menu actions to manage, view definition SQL, or generate execution SQL). Features a metadata and validity header with one-click Call Generation and Refresh, a Declaration tab for editing, compiling, inline error display, and import/export, a Parameters tab for return type and parameter details, and an adaptive Dependencies tab with click-to-locate tree navigation.
-- **Oracle & Dameng Schema Trigger DDL Editing**: Double-clicking or clicking the hover icon on schema trigger nodes opens the formatted trigger DDL directly in a bound SQL editor tab for viewing and compilation.
-- **Resource Tree Object Interactions & DDL Viewing**:
-  - **Indexes** (Oracle, PostgreSQL, SQL Server): Double-clicking or clicking the hover icon jumps to the owning table's Indexes tab with the target row highlighted; context menu supports viewing `CREATE INDEX` DDL.
-  - **Sequences** (Oracle, Dameng, OceanBase Oracle, PostgreSQL family, SQL Server, MariaDB): Double-clicking or clicking the hover icon opens `CREATE SEQUENCE` DDL in an editor tab.
-  - **Synonyms & Catalog Items**: Added "Open Target Table" and "View DDL" context actions for Oracle/SQL Server synonyms, and "Copy Name" for catalog items.
-- **SQL Server Routine Creation Templates**: Added `CREATE OR ALTER` DDL templates for new SQL Server procedures and scalar functions.
-
-### Improvements
-
-- **Oracle & Dameng Package Click Polish**: Changed package and package member nodes in the resource tree to open the visual Package panel on double-click, preventing accidental popups when expanding nodes (hover icon and context menu continue to open directly).
