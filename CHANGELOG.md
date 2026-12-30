@@ -4,6 +4,31 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [1.0.1] - 2026-12-30
+
+### Added
+
+- **Persistent SQL file bindings**: Local SQL files opened with New Query, switched through CodeLens, or actually executed now remember their connection and database. DMSQL does not reconnect automatically after a restart, and merely opening a file does not save a binding. Renames are migrated, and bindings are cleared when a connection is deleted.
+- **Offline query builder drafts**: Without a live database connection, SQL can be turned into an unbound `.dmsqb` draft. Opening the draft shows a prompt to bind a connection and load column metadata.
+- **View draft from a query**: The SQL editor context menu can generate a `CREATE VIEW` draft from the current query.
+- **Result grid column statistics**: The column header menu can show null counts, distinct counts, numeric range, and frequent values for the rows already loaded. No extra query is sent.
+- **HTML export for table structure**: Batch table-structure export can write a single offline HTML data dictionary.
+- **Oracle expired password reset**: If an Oracle account password has expired, the connection flow can prompt for a new password and reconnect.
+
+### Improvements
+
+- **Data Flow files now use `.dmsflow`**: Data Flow files use the `.dmsflow` suffix. The preview setting is now `dmsql.flow.previewPolicy`, and parameter types, date macros, run modes, and command-step environment variables were updated with it. Existing `.flow.json` files need to be renamed to `.dmsflow` before they can be opened again.
+- **Data compare refreshes after sync**: After a successful table-level sync, the compare runs again and the difference view is refreshed.
+- **Completion badges for keys and nullability**: Column completion now marks `PK` and `NOT NULL`.
+- **Connection tree filter matches pinyin initials**: Typing the pinyin initials of a Chinese connection name can find that connection.
+- **Result pane coloring by connection environment**: Production and other environment tags are reflected on the result grid header and row numbers.
+- **SQL Server procedure and function templates**: Template comments note that `CREATE OR ALTER` is available on SQL Server 2016 and later. On 2014 and earlier, use `CREATE` / `ALTER` to keep existing permissions.
+
+### Bug Fixes
+
+- **MySQL native backup and restore default to `utf8mb4`**: `mysqldump` and `mysql` now receive `--default-character-set=utf8mb4` unless a character set is already specified in the extra arguments. This avoids garbled or lost 4-byte characters, such as emoji, when using older clients such as MySQL 5.7.
+- **PostgreSQL generated columns**: Table structure now recognizes generated columns. Mock data generation skips them so inserts do not fail.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added
@@ -403,13 +428,3 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 - **Multi-Level Cross-Database Cache Isolation Fix**: Fixed an issue in PostgreSQL, SQL Server, and DuckDB where switching or refreshing across databases with identically named schemas (such as `public`) could overwrite child group references and caches; refreshing a database node now invalidates only that database's own cache.
 - **SSH Tunnel Handshake Timeout & Retry Fix**: Extended the SSH tunnel handshake timeout from 5s to 20s with one automatic retry on initial timeout, improving connection reliability over high-latency networks.
 
-## [0.9.15] - 2026-11-17
-
-### Added
-
-- **Cross-Host MCP stdio Bridge Integration**: Added the "Copy MCP Client Config (stdio Bridge)" command, enabling AI tools such as CodeBuddy, Antigravity, Windsurf, Kiro, and Trae to connect to the active window's DMSQL MCP service via standard stdio configuration, with one-click global MCP config writing for supported hosts.
-
-### Bug Fixes
-
-- **Unsaved SQL Notebook Restart Recovery Fix**: Fixed an issue where unsaved SQL Notebooks (`.dmsnb`) could fail to open immediately after an IDE restart.
-- **Multi-Host MCP Registration & Transport Stability Fix**: Improved MCP host adaptation and transport stability in Cursor and other environments, supporting both Streamable HTTP and HTTP+SSE with isolated client sessions to prevent cross-talk, and automatically matching the active, database-matching, or sole saved connection when no connection ID is specified.

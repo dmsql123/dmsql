@@ -47,7 +47,7 @@ DMSQL 是面向 VS Code 及兼容编辑器（Cursor、Windsurf、Trae、Antigrav
 
 ### 可视化数据流（Data Flow）
 
-以 `.flow.json` 编排多步骤 SQL 工作流，自动解析 SQL 静态表级血缘（含逗号连表）、支持完整表名折叠与按需 Tooltip、画布全局搜索与定位。同时支持跨库数据传输、DuckDB 转换、质量门禁、本地命令、子流程编排及 `dmsql flow run` 命令行无头执行。详见 [**可视化数据流**](https://dmsql.top/docs/%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B0%E6%8D%AE%E6%B5%81) 与 [**Data Flow 高级节点**](https://dmsql.top/docs/DataFlow%E9%AB%98%E7%BA%A7%E8%8A%82%E7%82%B9)。
+以 `.dmsflow` 编排多步骤 SQL 工作流，自动解析 SQL 静态表级血缘（含逗号连表）、支持完整表名折叠与按需 Tooltip、画布全局搜索与定位。同时支持跨库数据传输、DuckDB 转换、质量门禁、本地命令、子流程编排及 `dmsql flow run` 命令行无头执行。详见 [**可视化数据流**](https://dmsql.top/docs/%E5%8F%AF%E8%A7%86%E5%8C%96%E6%95%B0%E6%8D%AE%E6%B5%81) 与 [**Data Flow 高级节点**](https://dmsql.top/docs/DataFlow%E9%AB%98%E7%BA%A7%E8%8A%82%E7%82%B9)。
 
 ![Visual Data Flow](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/data-flow.png)
 

@@ -47,7 +47,7 @@ Drag tables onto a canvas, configure joins, select columns, build filters, subqu
 
 ### Visual Data Flow
 
-Orchestrate multi-step SQL workflows (`.flow.json`) with static table lineage (including comma joins), full table name folding with tooltips, and canvas search. Also supports cross-database transfers, DuckDB transforms, quality gates, local commands, sub-flows, and headless `dmsql flow run` CLI execution. See [**Visual Data Flow**](https://dmsql.top/docs/data-flow) and [**Data Flow Advanced**](https://dmsql.top/docs/data-flow-pro).
+Orchestrate multi-step SQL workflows (`.dmsflow`) with static table lineage (including comma joins), full table name folding with tooltips, and canvas search. Also supports cross-database transfers, DuckDB transforms, quality gates, local commands, sub-flows, and headless `dmsql flow run` CLI execution. See [**Visual Data Flow**](https://dmsql.top/docs/data-flow) and [**Data Flow Advanced**](https://dmsql.top/docs/data-flow-pro).
 
 ![Visual Data Flow](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/data-flow.png)
 
