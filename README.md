@@ -21,6 +21,7 @@ DMSQL is a database client extension for VS Code and compatible editors (Cursor,
 | **Analytical / OLAP** | ClickHouse, Apache Doris, StarRocks, SelectDB, DuckDB |
 | **Big Data Query** | Apache Hive, Apache Impala, Trino |
 | **KV Stores** | Redis, Valkey, KeyDB |
+| **Document** | MongoDB |
 | **Local Data Files** | Parquet, CSV, JSON, Excel, Arrow, Avro |
 
 ---
@@ -56,6 +57,12 @@ Orchestrate multi-step SQL workflows (`.dmsflow`) with static table lineage (inc
 Visualize tables, primary keys, foreign keys, and relationships in a read-only diagram. Infer missing relations from column names with configurable matching rules, scope graphs dynamically, search tables/columns/comments with row highlighting, and send selected tables to the Query Builder. See [**Schema ERD**](https://dmsql.top/docs/schema-erd).
 
 ![Schema ERD](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/erd.png)
+
+### Run SQL Directly in Markdown (LiteMD Integration)
+
+Pair DMSQL with [**LiteMD**](https://marketplace.visualstudio.com/items?itemName=dmsql.litemd) — our **forever-free** Markdown live-preview editor compatible with Obsidian & Typora syntax (local-only, no account, no telemetry). Bind DMSQL connections and click `▶ Run` directly inside `.md` study notes, runbooks, or test checklists, with results rendered straight in DMSQL's result panel. See [**Run SQL in Markdown**](https://dmsql.top/docs/run-sql-in-markdown).
+
+![Run SQL in Markdown with LiteMD and DMSQL](https://cdn.jsdelivr.net/gh/dmsql123/litemd@main/docs/dmsql-integration.png)
 
 ---
 

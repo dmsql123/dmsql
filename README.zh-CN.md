@@ -21,6 +21,7 @@ DMSQL 是面向 VS Code 及兼容编辑器（Cursor、Windsurf、Trae、Antigrav
 | **分析型数仓** | ClickHouse、Apache Doris、StarRocks、SelectDB、DuckDB |
 | **大数据查询** | Apache Hive、Apache Impala、Trino |
 | **KV 缓存** | Redis、Valkey、KeyDB |
+| **文档型** | MongoDB |
 | **本地数据文件** | Parquet、CSV、JSON、Excel、Arrow、Avro |
 
 ---
@@ -56,6 +57,12 @@ DMSQL 是面向 VS Code 及兼容编辑器（Cursor、Windsurf、Trae、Antigrav
 以只读关系图展示表结构、主键、外键与表间关联。无物理外键的库可按列名规则推断连线，支持局部范围联动、画布搜索与列行高亮，并可将选中表直接发送至查询构建器。详见 [**实体关系图 (ERD)**](https://dmsql.top/docs/%E5%AE%9E%E4%BD%93%E5%85%B3%E7%B3%BB%E5%9B%BE)。
 
 ![Schema ERD](https://cdn.jsdelivr.net/gh/dmsql123/dmsql@main/docs/erd.png)
+
+### 在 Markdown 文档中直接运行 SQL（LiteMD 联动）
+
+配合我们推出的**永久免费** Markdown 实时预览编辑器 [**LiteMD**](https://marketplace.visualstudio.com/items?itemName=dmsql.litemd)（兼容 Obsidian & Typora 语法，纯本地运行、无账号、无遥测），你可以直接在 `.md` 学习笔记、排障手册或测试文档的 SQL 代码块中绑定 DMSQL 连接并点击 `▶ Run` 运行，结果直接呈现在 DMSQL 结果面板中，无需来回切换文件。详见 [**Markdown 中运行 SQL**](https://dmsql.top/docs/Markdown%E4%B8%AD%E8%BF%90%E8%A1%8CSQL)。
+
+![Run SQL in Markdown with LiteMD and DMSQL](https://cdn.jsdelivr.net/gh/dmsql123/litemd@main/docs/dmsql-integration.png)
 
 ---
 

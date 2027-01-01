@@ -4,6 +4,27 @@ This document logs significant changes, new features, and bug fixes for DMSQL.
 
 If you encounter any issues, bugs, or have feature requests, feel free to open an issue at [GitHub Issues](https://github.com/dmsql123/dmsql/issues).
 
+## [1.0.2] - 2027-01-01
+
+### Added
+
+- **LiteMD Markdown integration**: Works with LiteMD, a Markdown live-preview editor compatible with Obsidian and Typora syntax, so SQL code blocks in Markdown documents can bind a DMSQL connection and run in place. Results open in the DMSQL result panel.
+- **MongoDB document database support** (#17):
+  - **Connections**: MongoDB appears under NoSQL in the connection gallery. Standard URIs and `mongodb+srv://` are supported, with authentication database, replica set, direct connection, and TLS. SSH tunnels are supported, except with `mongodb+srv://`. Authentication includes client certificates (`MONGODB-X509`, with the key password stored encrypted) and LDAP (`PLAIN`, with a clear warning when TLS is off).
+  - **Explorer**: Browse databases, collections, and read-only views. Views use an eye icon and can show their definition. Read-only connections cannot write.
+  - **Query editor**: `.mongodb` and `.mongodb.js` files have syntax highlighting and a dedicated icon. CodeLens applies to the active statement block and can pick the connection and database, run it, or run it in a new tab. Completion covers collection and view names, method templates, nested field paths (quoted when needed), and `$` operators and aggregation stages.
+  - **Runnable statements**: Supports `show dbs` / `show collections`, `find`, `findOne`, `countDocuments`, `estimatedDocumentCount`, `aggregate`, `distinct`, `getIndexes`, `createView`, and `explain`. `insertOne`, `insertMany`, `updateOne`, `updateMany`, `replaceOne`, `deleteOne`, and `deleteMany` require confirmation; an empty filter on a bulk update or delete also requires typing the collection name. Statements are parsed and executed without `eval`. Dates, `ObjectId`, `Decimal128`, `Long`, and similar values are read and written as Extended JSON instead of plain strings.
+  - **Execution plans and aggregation preview**: `.explain()` opens a diagnostic panel that distinguishes a full collection scan, an index scan, and an `_id` lookup, and shows returned rows, documents examined, keys examined, time, and the scan ratio. The plan JSON can be copied, and the panel can open index management. Multi-stage `aggregate` pipelines can be previewed step by step, with the row count and added or removed fields for each stage.
+  - **Results and document editing**: Results can switch between a table and a JSON document view. The table can update individual fields and filter loaded documents with `FILTER`. The editor offers both Extended JSON and a field form: JSON has syntax coloring, line numbers, and folding; the form can set string, number, boolean, date, `ObjectId`, and other types. The context menu can edit a document, add or change a field, or clone it as a new document.
+  - **Indexes, statistics, and collection maintenance**: The index panel can create, inspect, and drop indexes, including unique, sparse, and TTL indexes, ascending or descending keys, and a custom name. The `_id` index is protected. Collection statistics show document count, data size, and index size. Schema sampling shows field coverage, type distribution, mixed-type warnings, and sample values. Collections can be renamed, emptied while keeping indexes, or dropped. New collections can be regular, capped, or time series.
+  - **Import, export, and MCP**: Collections can be streamed to NDJSON or CSV. Import accepts NDJSON, JSONL, JSON, and CSV, and can continue after errors, stop on the first error, or upsert by `_id`. MCP provides the read-only tool `dmsql_mongo_read` for listing collections, sampling schema, finding documents, and running aggregations. It cannot write.
+
+### Improvements
+
+- **SQL editor navigation and cross-connection statement binding**: Tables, views, stored procedures, and functions support `Ctrl/Cmd + click` navigation and `F12` peek definition. `-- @dmsql-target` or the context menu item Bind Target Connection can assign a connection and database / schema to one or more statements. CodeLens shows the bound target and can run in a new tab; the connection name in the result panel follows the active tab.
+- **Unused CTE column hints and import preview**: Unused output columns in simple CTEs are dimmed, and this can be turned off in settings. The import workbench can preview the first 5 write statements so column mapping, null handling, and conflict policy can be checked first.
+- **Oracle package editor and explorer**: Procedures and functions inside a package can be run directly, including output parameters, return values, and cursor result sets. Parameter lists mark default values, and compile errors can jump to the corresponding line and column. The Packages group shows an object count, and package members can expand to show parameters and return values.
+
 ## [1.0.1] - 2026-12-30
 
 ### Added
@@ -413,18 +434,4 @@ If you encounter any issues, bugs, or have feature requests, feel free to open a
 
 - **Standalone MCP & CLI Support**: Added standalone `dmsql` CLI and MCP server support. External AI clients such as Claude Code, Claude Desktop, and Codex can reuse saved multi-dialect connections and encrypted credentials to connect directly to databases even when the IDE is closed (without exposing passwords), and automatically forward to the active IDE connection pool when open. See the [Standalone MCP & CLI Guide](https://dmsql.top/docs/standalone-mcp-cli).
 - **One-Click CLI Installation**: Added the "Install CLI" (`DMSQL: Install CLI`) command in the Command Palette to install `dmsql` to the local user directory and `PATH`, with `--app` support for switching between different editor connection profiles (required before first-time use of standalone MCP & CLI).
-
-## [0.9.16] - 2026-11-18
-
-### Improvements
-
-- **Resource Tree Layered & Targeted Refresh Polish**:
-  - **Faster List Loading with Background Row Counts**: Expanding or refreshing a database/schema now shows tables and objects right away without blocking, while exact row counts for small tables load asynchronously in the background;
-  - **Scoped Partial Refresh**: Refreshing object groups (tables, views, procedures, functions, packages, sequences, events) reloads only that category; refreshing a single table refreshes its column cache so IntelliSense and hover tooltips update immediately;
-  - **Filter Notice & Action Clarity**: Shows a lightweight status bar notice when a refresh finds new tables hidden by an active filter; renamed the materialized view data refresh action to "Refresh Data" to avoid confusion with metadata refresh.
-
-### Bug Fixes
-
-- **Multi-Level Cross-Database Cache Isolation Fix**: Fixed an issue in PostgreSQL, SQL Server, and DuckDB where switching or refreshing across databases with identically named schemas (such as `public`) could overwrite child group references and caches; refreshing a database node now invalidates only that database's own cache.
-- **SSH Tunnel Handshake Timeout & Retry Fix**: Extended the SSH tunnel handshake timeout from 5s to 20s with one automatic retry on initial timeout, improving connection reliability over high-latency networks.
 
